@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
-import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, ChevronDown, LogOut } from 'lucide-react';
+import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { MasMark, MasWordmark } from '@/components/shared/Logo';
+import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageTransition } from '@/components/shared/PageTransition';
 
 const NAV = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
-  { to: '/academy/content', icon: BookOpen, key: 'content' },
+  { to: '/academy/communities', icon: BookOpen, key: 'communities' },
   { to: '/academy/people', icon: Users, key: 'people' },
   { to: '/academy/live', icon: Video, key: 'liveClasses' },
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
@@ -19,22 +19,27 @@ const NAV = [
 export const DesktopShell = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const isAr = i18n.language === 'ar';
 
-  const isActive = (item) => item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to);
+  const isActive = (item) => (item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to));
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--surface)]" data-testid="desktop-shell">
+    <div
+      dir="ltr"
+      lang={isAr ? 'ar' : 'en'}
+      className="flex h-screen overflow-hidden bg-[var(--surface)]"
+      data-testid="desktop-shell"
+    >
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 flex flex-col bg-[var(--surface-container-low)] border-r border-[var(--outline)]/40">
-        <div className="px-5 pt-6 pb-8 flex items-center gap-3">
-          <MasMark size={42} />
-          <MasWordmark />
+      <aside className="w-64 shrink-0 flex flex-col bg-white border-r border-[var(--outline)]/40">
+        <div className="px-6 pt-6 pb-0 mb-8">
+          <LoginLogo className="max-w-[190px]" />
         </div>
 
-        <nav className="px-3 flex-1 space-y-1.5">
-          {NAV.map(item => (
+        <nav className="px-4 flex-1 space-y-1">
+          {NAV.map((item) => (
             <Link
               key={item.key}
               to={item.to}
@@ -47,28 +52,49 @@ export const DesktopShell = () => {
           ))}
         </nav>
 
-        <div className="p-4">
-          <LanguageToggle />
-        </div>
-
-        <div className="p-3 border-t border-[var(--outline)]/40 flex items-center gap-3 cursor-pointer" onClick={() => navigate('/app-selector')}>
-          <div className="w-10 h-10 rounded-full bg-[var(--brand-sage-soft)] text-[var(--brand-sage)] flex items-center justify-center font-bold text-sm">{user?.initials || 'MA'}</div>
-          <div className="flex-1 leading-tight">
-            <div className="font-bold text-sm">{user?.name || 'Markaz Admin'}</div>
-            <div className="text-[11px] text-[var(--ink-soft)]">Administrator</div>
-          </div>
-          <button onClick={(e) => { e.stopPropagation(); logout(); navigate('/login'); }} data-testid="logout-btn" className="p-1.5 rounded hover:bg-[var(--surface-container)]">
-            <LogOut size={14} className="text-[var(--ink-soft)]" />
+        <div className="p-4 border-t border-[var(--outline)]/40">
+          <button
+            type="button"
+            onClick={() => navigate('/app-selector')}
+            className="w-full flex items-center justify-between cursor-pointer hover:bg-[var(--surface-container)] p-2 rounded-xl transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[var(--brand-pink-soft)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-sm shrink-0">
+                {user?.initials || 'MA'}
+              </div>
+              <div className="text-left leading-tight">
+                <p className="font-semibold text-sm text-[var(--ink)]">{user?.name || 'Markaz Admin'}</p>
+                <p className="text-xs text-[var(--ink-soft)]">Admin</p>
+              </div>
+            </div>
+            <ChevronDown size={14} className="text-[var(--ink-soft)] shrink-0" />
           </button>
         </div>
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-y-auto">
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
-      </main>
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f4f5f3]">
+        <header className="h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white flex items-center justify-end px-8 gap-4">
+          <LanguageToggle compact />
+          <button
+            type="button"
+            onClick={() => navigate('/app-selector')}
+            className="flex items-center gap-2 cursor-pointer hover:bg-[var(--surface-container)] px-2 py-1.5 rounded-lg transition-colors"
+          >
+            <div className="w-8 h-8 rounded-full bg-[var(--brand-pink-soft)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-xs border border-[var(--brand-pink-soft)]">
+              {user?.initials || 'MA'}
+            </div>
+            <span className="font-medium text-sm text-[var(--ink)]">{user?.name || 'Markaz Admin'}</span>
+            <ChevronDown size={12} className="text-[var(--ink-soft)]" />
+          </button>
+        </header>
+
+        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
+        </main>
+      </div>
     </div>
   );
 };

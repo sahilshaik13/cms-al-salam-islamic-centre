@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, Menu, X, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { MasMark, MasWordmark } from '@/components/shared/Logo';
+import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageTransition } from '@/components/shared/PageTransition';
@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const TABS = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
-  { to: '/academy/content', icon: BookOpen, key: 'content' },
+  { to: '/academy/communities', icon: BookOpen, key: 'communities' },
   { to: '/academy/people', icon: Users, key: 'people' },
   { to: '/academy/live', icon: Video, key: 'liveClasses' },
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
@@ -19,28 +19,31 @@ const TABS = [
 export const MobileShell = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const [drawer, setDrawer] = useState(false);
+  const isAr = i18n.language === 'ar';
 
   const isActive = (it) => it.exact ? location.pathname === it.to : location.pathname.startsWith(it.to);
 
   return (
-    <div className="flex flex-col h-[100svh] overflow-hidden bg-[var(--surface)]" data-testid="mobile-shell">
+    <div
+      dir="ltr"
+      lang={isAr ? 'ar' : 'en'}
+      className="flex flex-col h-[100svh] overflow-hidden bg-[var(--surface)]"
+      data-testid="mobile-shell"
+    >
       {/* Top bar */}
       <header className="flex items-center justify-between px-4 py-3 bg-[var(--surface-container-low)] border-b border-[var(--outline)]/40 z-30">
-        <button data-testid="menu-btn" onClick={() => setDrawer(true)} className="p-2 rounded-full hover:bg-white">
+        <button data-testid="menu-btn" onClick={() => setDrawer(true)} className="p-2 rounded-lg hover:bg-white">
           <Menu size={20} />
         </button>
-        <div className="flex items-center gap-2">
-          <MasMark size={32} />
-          <MasWordmark small />
-        </div>
+        <LoginLogo className="max-w-[120px]" />
         <LanguageToggle compact />
       </header>
 
       {/* Content */}
-      <main className="flex-1 overflow-y-auto pb-20">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-20">
         <PageTransition>
           <Outlet />
         </PageTransition>
@@ -76,10 +79,7 @@ export const MobileShell = () => {
               data-testid="mobile-drawer"
             >
               <div className="flex items-center justify-between px-5 py-5 border-b border-[var(--outline)]/40">
-                <div className="flex items-center gap-3">
-                  <MasMark size={36} />
-                  <MasWordmark />
-                </div>
+                <LoginLogo className="max-w-[160px]" />
                 <button onClick={() => setDrawer(false)} className="p-2"><X size={18} /></button>
               </div>
               <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">

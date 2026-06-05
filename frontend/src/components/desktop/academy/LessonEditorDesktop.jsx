@@ -1,50 +1,137 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import useSWR from 'swr';
-import { api } from '@/lib/api';
-import { Save, Send, Play, PlayCircle, Link as LinkIcon, UploadCloud, Image as ImageIcon, ClipboardList, X, ChevronDown, BookOpen, Layers, Clock } from 'lucide-react';
+import {
+  Save,
+  Send,
+  Play,
+  PlayCircle,
+  Link as LinkIcon,
+  UploadCloud,
+  Image as ImageIcon,
+  ClipboardList,
+  X,
+  ChevronDown,
+  BookOpen,
+  Layers,
+  Clock,
+  CheckCircle2,
+} from 'lucide-react';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { FadeIn } from '@/components/shared/PageTransition';
-import { CheckCircle2 } from 'lucide-react';
+import { localizedCourseName } from '@/lib/course';
+import { localizedName } from '@/lib/content';
+import { useLessonEditor } from '@/hooks/useLessonEditor';
+
+const LESSON_TYPES = ['Video', 'Audio', 'Document', 'PDF', 'Text'];
+const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
+
+function statusDesc(t, status) {
+  if (status === 'Published') return t('lesson.statusPublished');
+  if (status === 'Draft') return t('lesson.statusDraft');
+  return t('lesson.statusScheduled');
+}
+
+function lessonTypeLabel(t, type) {
+  if (type === 'Video') return t('lesson.videoLesson');
+  if (type === 'Audio') return t('lesson.audioLesson');
+  if (type === 'PDF') return t('lesson.pdfLesson');
+  if (type === 'Document') return t('lesson.documentLesson');
+  return t('lesson.textLesson');
+}
 
 export default function LessonEditorDesktop() {
   const { lessonId } = useParams();
-  const { t } = useTranslation();
-  const { data: lesson } = useSWR(lessonId !== 'new' ? ['lesson', lessonId] : null, () => api.lesson(lessonId));
+  const { t, i18n } = useTranslation();
+  const {
+    context,
+    form,
+    patchForm,
+    saveDraft,
+    publish,
+    saving,
+    feedback,
+    isLoading,
+    error,
+  } = useLessonEditor(lessonId);
 
-  const [title, setTitle] = useState(lesson?.name || 'Washing the Hands');
-  const [type, setType] = useState(lesson?.type || 'Video');
-  const [yt, setYt] = useState(lesson?.youtube || 'https://youtu.be/abc123Example');
-  const [desc, setDesc] = useState(lesson?.description || 'Learn the correct way to wash the hands during Wudu with intention and Sunnah.');
-  const [status, setStatus] = useState(lesson?.status || 'Published');
+  const course = context?.course;
+  const chapter = context?.chapter;
+  const attachedTest = context?.test;
+  const selectedTest =
+    form.test_id && attachedTest?.id === form.test_id
+      ? attachedTest
+      : form.test_id
+        ? { id: form.test_id, name: localizedName(attachedTest, i18n.language) || attachedTest?.name || form.test_id }
+        : null;
 
-  React.useEffect(() => {
-    if (lesson) {
-      setTitle(lesson.name);
-      setType(lesson.type);
-      setYt(lesson.youtube || '');
-      setDesc(lesson.description || '');
-      setStatus(lesson.status || 'Published');
-    }
-  }, [lesson]);
+  const courseName = localizedCourseName(course, i18n.language);
+  const chapterName = localizedName(chapter, i18n.language);
+  const chapterLink = chapter
+    ? `/academy/communities/${course?.community_id}/courses/${course?.id}/chapters/${chapter.id}`
+    : '#';
+  const courseLink = course
+    ? `/academy/communities/${course.community_id}/courses/${course.id}`
+    : '#';
+
+  const duration = context?.lesson?.duration
+    ? `~ ${context.lesson.duration}`
+    : form.type === 'Video' && form.youtube
+      ? '~ --:--'
+      : '—';
+
+  const feedbackText =
+    feedback?.action === 'publish'
+      ? t('editor.publishedSuccess')
+      : feedback?.action === 'draft'
+        ? t('editor.draftSaved')
+        : feedback?.action === 'error'
+          ? t('editor.saveError')
+          : null;
+
+  if (error) {
+    return (
+      <div className="p-8 max-w-7xl mx-auto">
+        <p className="text-[var(--brand-pink)]">{error.message || t('common.noResults')}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-8 max-w-7xl mx-auto" data-testid="lesson-editor-desktop">
       <div className="flex items-start justify-between mb-8">
         <div>
-          <Breadcrumb items={[
-            { label: t('nav.content'), to: '/academy/content' },
-            { label: 'Prayer Basics', to: '#' },
-            { label: 'Wudu', to: '#' },
-            { label: 'Lesson' },
-          ]}/>
+          <Breadcrumb
+            items={[
+              { label: t('nav.communities'), to: '/academy/communities' },
+              { label: courseName || t('common.loading'), to: courseLink },
+              { label: chapterName || t('common.loading'), to: chapterLink },
+              { label: t('lesson.breadcrumbLesson') },
+            ]}
+          />
           <h2 className="text-3xl font-bold mt-4 mb-1">{t('lesson.editTitle')}</h2>
           <p className="text-[var(--ink-muted)]">{t('lesson.subtitle')}</p>
+          {feedbackText && (
+            <p className="text-sm text-[var(--brand-sage)] mt-2 font-medium">{feedbackText}</p>
+          )}
         </div>
         <div className="flex gap-3">
-          <button className="btn-outline-soft !rounded-xl !px-6 !py-2.5"><Save size={14}/> {t('common.saveDraft')}</button>
-          <button className="btn-wine !rounded-xl !px-6 !py-2.5"><Send size={14}/> {t('common.publish')}</button>
+          <button
+            type="button"
+            className="btn-outline-soft !px-6 !py-2.5"
+            disabled={saving || isLoading || !form.name.trim()}
+            onClick={saveDraft}
+          >
+            <Save size={14} /> {t('common.saveDraft')}
+          </button>
+          <button
+            type="button"
+            className="btn-wine !px-6 !py-2.5"
+            disabled={saving || isLoading || !form.name.trim()}
+            onClick={publish}
+          >
+            <Send size={14} /> {t('common.publish')}
+          </button>
         </div>
       </div>
 
@@ -53,76 +140,167 @@ export default function LessonEditorDesktop() {
           <div className="card-soft p-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium mb-1">{t('lesson.title')} <span className="text-[var(--brand-pink)]">*</span></label>
-                <input value={title} onChange={e=>setTitle(e.target.value)} className="input-field" data-testid="lesson-title-input"/>
+                <label className="block text-sm font-medium mb-1">
+                  {t('lesson.title')} <span className="text-[var(--brand-pink)]">*</span>
+                </label>
+                <input
+                  value={form.name}
+                  onChange={(e) => patchForm({ name: e.target.value })}
+                  className="input-field"
+                  data-testid="lesson-title-input"
+                  disabled={isLoading}
+                />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">{t('lesson.type')} <span className="text-[var(--brand-pink)]">*</span></label>
+                <label className="block text-sm font-medium mb-1">
+                  {t('lesson.type')} <span className="text-[var(--brand-pink)]">*</span>
+                </label>
                 <div className="relative">
-                  <PlayCircle size={14} className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"/>
-                  <select value={type} onChange={e=>setType(e.target.value)} className="input-field ltr:pl-9 rtl:pr-9 appearance-none">
-                    <option>Video</option><option>Audio</option><option>Document</option><option>PDF</option><option>Text</option>
+                  <PlayCircle
+                    size={14}
+                    className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"
+                  />
+                  <select
+                    value={form.type}
+                    onChange={(e) => patchForm({ type: e.target.value })}
+                    className="input-field ltr:pl-9 rtl:pr-9 appearance-none"
+                    disabled={isLoading}
+                  >
+                    {LESSON_TYPES.map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
                   </select>
-                  <ChevronDown size={14} className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 text-[var(--ink-soft)] pointer-events-none"/>
+                  <ChevronDown
+                    size={14}
+                    className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 text-[var(--ink-soft)] pointer-events-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {form.type === 'Video' && (
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  {t('lesson.youtube')} <span className="text-[var(--brand-pink)]">*</span>
+                </label>
+                <div className="relative">
+                  <LinkIcon
+                    size={14}
+                    className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"
+                  />
+                  <input
+                    value={form.youtube}
+                    onChange={(e) => patchForm({ youtube: e.target.value })}
+                    className="input-field ltr:pl-9 rtl:pr-9"
+                    disabled={isLoading}
+                  />
+                </div>
+                <p className="text-xs text-[var(--ink-muted)] mt-1">{t('lesson.youtubeHelp')}</p>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                {t('lesson.shortDesc')} <span className="text-[var(--brand-pink)]">*</span>
+              </label>
+              <div className="relative">
+                <textarea
+                  value={form.description}
+                  onChange={(e) => patchForm({ description: e.target.value.slice(0, 200) })}
+                  className="input-field resize-none h-24"
+                  disabled={isLoading}
+                />
+                <div className="absolute bottom-2 right-3 text-xs text-[var(--ink-soft)]">
+                  {form.description.length} / 200
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">{t('lesson.youtube')} <span className="text-[var(--brand-pink)]">*</span></label>
-              <div className="relative">
-                <LinkIcon size={14} className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"/>
-                <input value={yt} onChange={e=>setYt(e.target.value)} className="input-field ltr:pl-9 rtl:pr-9"/>
-              </div>
-              <p className="text-xs text-[var(--ink-muted)] mt-1">{t('lesson.youtubeHelp')}</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">{t('lesson.shortDesc')} <span className="text-[var(--brand-pink)]">*</span></label>
-              <div className="relative">
-                <textarea value={desc} onChange={e=>setDesc(e.target.value)} className="input-field resize-none h-24"/>
-                <div className="absolute bottom-2 right-3 text-xs text-[var(--ink-soft)]">{desc.length} / 200</div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">{t('lesson.materials')} <span className="text-[var(--ink-soft)] font-normal">({t('common.optional')})</span></label>
+              <label className="block text-sm font-medium mb-1">
+                {t('lesson.materials')}{' '}
+                <span className="text-[var(--ink-soft)] font-normal">({t('common.optional')})</span>
+              </label>
               <p className="text-xs text-[var(--ink-muted)] mb-2">{t('lesson.materialsDesc')}</p>
               <div className="border-2 border-dashed border-[var(--outline)] rounded-xl p-6 flex items-center justify-between bg-[var(--surface-container-low)]/40">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-[var(--brand-pink-tint)] flex items-center justify-center text-[var(--brand-pink)]"><UploadCloud size={18}/></div>
+                  <div className="w-10 h-10 rounded-full bg-[var(--brand-pink-tint)] flex items-center justify-center text-[var(--brand-pink)]">
+                    <UploadCloud size={18} />
+                  </div>
                   <div>
                     <p className="text-sm font-medium">{t('lesson.dragDrop')}</p>
                     <p className="text-xs text-[var(--ink-soft)]">{t('lesson.dragDropFormats')}</p>
                   </div>
                 </div>
-                <Link to="/academy/content/media" className="btn-outline-soft !text-xs !text-[var(--accent-teal)]"><ImageIcon size={12}/> {t('lesson.chooseMedia')}</Link>
+                <Link
+                  to={`/academy/communities/media?community=${course?.community_id || ''}&course=${course?.id || ''}`}
+                  className="btn-outline-soft !text-xs !text-[var(--accent-teal)]"
+                >
+                  <ImageIcon size={12} /> {t('lesson.chooseMedia')}
+                </Link>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">{t('lesson.attachTest')} <span className="text-[var(--ink-soft)] font-normal">({t('common.optional')})</span></label>
+              <label className="block text-sm font-medium mb-1">
+                {t('lesson.attachTest')}{' '}
+                <span className="text-[var(--ink-soft)] font-normal">({t('common.optional')})</span>
+              </label>
               <p className="text-xs text-[var(--ink-muted)] mb-2">{t('lesson.attachTestDesc')}</p>
               <div className="flex gap-3 items-center">
                 <div className="relative flex-1">
-                  <ClipboardList size={14} className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"/>
-                  <input readOnly value="Wudu Test" className="input-field ltr:pl-9 rtl:pr-9 bg-white"/>
-                  <X size={12} className="absolute top-1/2 -translate-y-1/2 ltr:right-9 rtl:left-9 text-[var(--ink-soft)] cursor-pointer"/>
-                  <ChevronDown size={12} className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 text-[var(--ink-soft)]"/>
+                  <ClipboardList
+                    size={14}
+                    className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"
+                  />
+                  <input
+                    readOnly
+                    value={selectedTest?.name || ''}
+                    placeholder={t('chapter.noTestAttached')}
+                    className="input-field ltr:pl-9 rtl:pr-9 bg-white"
+                  />
+                  {selectedTest && (
+                    <button
+                      type="button"
+                      onClick={() => patchForm({ test_id: null })}
+                      className="absolute top-1/2 -translate-y-1/2 ltr:right-9 rtl:left-9 text-[var(--ink-soft)] hover:text-[var(--brand-pink)]"
+                      aria-label={t('common.delete')}
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                  <ChevronDown
+                    size={12}
+                    className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 text-[var(--ink-soft)]"
+                  />
                 </div>
-                <button className="btn-outline-soft !text-[var(--accent-teal)]"><LinkIcon size={12}/> {t('lesson.attachTest')}</button>
+                {attachedTest && !selectedTest && (
+                  <button
+                    type="button"
+                    className="btn-outline-soft !text-[var(--accent-teal)]"
+                    onClick={() => patchForm({ test_id: attachedTest.id })}
+                  >
+                    <LinkIcon size={12} /> {t('lesson.attachTest')}
+                  </button>
+                )}
               </div>
             </div>
 
             <div>
               <label className="block text-sm font-semibold mb-3">{t('lesson.publishStatus')}</label>
-              <div className="flex items-center gap-8">
-                {['Published', 'Draft', 'Scheduled'].map(s => (
+              <div className="flex items-center gap-8 flex-wrap">
+                {STATUS_OPTIONS.map((s) => (
                   <label key={s} className="flex items-start gap-3 cursor-pointer">
-                    <input type="radio" name="status" checked={status===s} onChange={() => setStatus(s)} className="mt-0.5"/>
+                    <input
+                      type="radio"
+                      name="status"
+                      checked={form.status === s}
+                      onChange={() => patchForm({ status: s })}
+                      className="mt-0.5"
+                    />
                     <div>
-                      <div className="text-sm font-medium">{s}</div>
-                      <div className="text-xs text-[var(--ink-soft)]">{s === 'Published' ? 'Visible to students' : s === 'Draft' ? 'Only visible to staff' : 'Publish at a later date'}</div>
+                      <div className="text-sm font-medium">{t(`common.${s.toLowerCase()}`)}</div>
+                      <div className="text-xs text-[var(--ink-soft)]">{statusDesc(t, s)}</div>
                     </div>
                   </label>
                 ))}
@@ -136,25 +314,65 @@ export default function LessonEditorDesktop() {
             <h3 className="text-lg font-bold mb-4">{t('lesson.preview')}</h3>
             <div className="relative rounded-xl overflow-hidden mb-5 aspect-video bg-[var(--surface-container)] border border-[var(--outline)] group cursor-pointer">
               <div className="absolute inset-0 swatch-pink flex items-center justify-center">
-                <div className="w-14 h-14 bg-[var(--brand-pink)] rounded-full flex items-center justify-center text-white shadow-lg shadow-[var(--brand-pink)]/30"><Play size={22} className="ml-1"/></div>
+                {form.type === 'Video' && (
+                  <div className="w-14 h-14 bg-[var(--brand-pink)] rounded-full flex items-center justify-center text-white shadow-lg shadow-[var(--brand-pink)]/30">
+                    <Play size={22} className="ml-1" />
+                  </div>
+                )}
               </div>
             </div>
-            <h4 className="text-xl font-bold mb-2">{title}</h4>
-            <span className="pill pill-pink mb-4">{t('lesson.videoLesson')}</span>
-            <p className="text-sm text-[var(--ink-muted)] mb-6 leading-relaxed">{desc}</p>
+            <h4 className="text-xl font-bold mb-2">{form.name || t('lesson.title')}</h4>
+            <span className="pill pill-pink mb-4">{lessonTypeLabel(t, form.type)}</span>
+            <p className="text-sm text-[var(--ink-muted)] mb-6 leading-relaxed">
+              {form.description || t('lesson.shortDesc')}
+            </p>
             <div className="space-y-4 mb-6 text-sm">
-              <div className="flex items-center"><BookOpen size={14} className="w-6 text-[var(--ink-soft)]"/><span className="text-[var(--ink-muted)] w-24">{t('lesson.course')}</span><span className="font-medium">Prayer Basics</span></div>
-              <div className="flex items-center"><Layers size={14} className="w-6 text-[var(--ink-soft)]"/><span className="text-[var(--ink-muted)] w-24">{t('lesson.chapter')}</span><span className="font-medium">Wudu</span></div>
-              <div className="flex items-center"><Clock size={14} className="w-6 text-[var(--ink-soft)]"/><span className="text-[var(--ink-muted)] w-24">{t('lesson.duration')}</span><span className="font-medium">~ 03:18</span></div>
-              <div className="flex items-center"><div className="w-6 flex justify-center"><div className="w-2 h-2 rounded-full bg-[var(--status-success-text)]"/></div><span className="text-[var(--ink-muted)] w-24">{t('lesson.status')}</span><span className="font-medium">{status}</span></div>
-            </div>
-            <div className="bg-[var(--brand-sage-tint)] border border-[var(--brand-sage-soft)] rounded-xl p-4 flex gap-3">
-              <CheckCircle2 size={18} className="text-[var(--brand-sage)] mt-0.5"/>
-              <div>
-                <p className="text-sm font-semibold text-[var(--brand-sage)]">{t('lesson.readyToPublish')}</p>
-                <p className="text-xs text-[var(--brand-sage)]/80 mt-1">{t('lesson.readyToPublishDesc')}</p>
+              <div className="flex items-center">
+                <BookOpen size={14} className="w-6 text-[var(--ink-soft)]" />
+                <span className="text-[var(--ink-muted)] w-24">{t('lesson.course')}</span>
+                <span className="font-medium">{courseName || '—'}</span>
+              </div>
+              <div className="flex items-center">
+                <Layers size={14} className="w-6 text-[var(--ink-soft)]" />
+                <span className="text-[var(--ink-muted)] w-24">{t('lesson.chapter')}</span>
+                <span className="font-medium">{chapterName || '—'}</span>
+              </div>
+              <div className="flex items-center">
+                <Clock size={14} className="w-6 text-[var(--ink-soft)]" />
+                <span className="text-[var(--ink-muted)] w-24">{t('lesson.duration')}</span>
+                <span className="font-medium">{duration}</span>
+              </div>
+              <div className="flex items-center">
+                <div className="w-6 flex justify-center">
+                  <div
+                    className={`w-2 h-2 rounded-full ${
+                      form.status === 'Published'
+                        ? 'bg-[var(--status-success-text)]'
+                        : 'bg-[var(--ink-soft)]'
+                    }`}
+                  />
+                </div>
+                <span className="text-[var(--ink-muted)] w-24">{t('lesson.status')}</span>
+                <span className="font-medium">{t(`common.${form.status.toLowerCase()}`)}</span>
               </div>
             </div>
+            {form.status === 'Published' ? (
+              <div className="bg-[var(--brand-sage-tint)] border border-[var(--brand-sage-soft)] rounded-xl p-4 flex gap-3">
+                <CheckCircle2 size={18} className="text-[var(--brand-sage)] mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-[var(--brand-sage)]">
+                    {t('lesson.readyToPublish')}
+                  </p>
+                  <p className="text-xs text-[var(--brand-sage)]/80 mt-1">
+                    {t('lesson.readyToPublishDesc')}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[var(--surface-container-low)] border border-[var(--outline)] rounded-xl p-4 text-sm text-[var(--ink-muted)]">
+                {statusDesc(t, form.status)}
+              </div>
+            )}
           </div>
         </FadeIn>
       </div>

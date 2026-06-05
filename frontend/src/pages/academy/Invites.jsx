@@ -69,7 +69,7 @@ const InviteForm = ({ type = 'student', communities = [] }) => {
           <p className="text-sm text-[var(--accent-blue)]/80 mt-1">{t(type==='student'?'invites.studentInfoDesc':'invites.teacherInfoDesc')}</p>
         </div>
       </div>
-      <button type="button" className="btn-primary w-full !rounded-xl !py-3"><Send size={14}/> {t('common.createInvite')}</button>
+      <button type="button" className="btn-primary w-full !py-3"><Send size={14}/> {t('common.createInvite')}</button>
     </form>
   );
 };
@@ -83,7 +83,7 @@ const InvitesPage = ({ type }) => {
   return (
     <div data-testid={`invites-${type}`}>
       <PeopleTabs titleKey={type==='student'?'people.studentInvites':'people.teacherInvites'} subtitleKey={type==='student'?'invites.studentSubtitle':'invites.teacherSubtitle'} mobile={isMobile}
-        action={isMobile ? <button className="btn-primary !p-2 !rounded-full"><Send size={14}/></button> : null}
+        action={isMobile ? <button className="btn-primary !p-2"><Send size={14}/></button> : null}
       />
 
       <div className={`flex gap-6 ${isMobile ? 'flex-col px-4 pb-4' : 'px-8 pb-8'}`}>
@@ -172,8 +172,8 @@ const InvitesPage = ({ type }) => {
           <div className="px-6 py-4 border-t border-[var(--outline)]/40 flex items-center justify-between bg-white rounded-b-2xl">
             <span className="text-sm text-[var(--ink-muted)]">Showing 1 to {invites.length} of {invites.length}</span>
             <div className="flex items-center gap-1">
-              <button className="w-8 h-8 rounded-full border border-[var(--outline)] flex items-center justify-center text-[var(--ink-soft)]"><X size={12}/></button>
-              <button className="w-8 h-8 rounded-full bg-[var(--brand-pink)] text-white font-bold flex items-center justify-center text-xs">1</button>
+              <button className="w-8 h-8 rounded-lg border border-[var(--outline)] flex items-center justify-center text-[var(--ink-soft)]"><X size={12}/></button>
+              <button className="w-8 h-8 rounded-lg bg-[var(--brand-pink)] text-white font-bold flex items-center justify-center text-xs">1</button>
             </div>
           </div>
         </FadeIn>

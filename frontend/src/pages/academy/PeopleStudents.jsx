@@ -9,8 +9,10 @@ import { Avatar, CategoryPill, StatusPill, ProgressBar } from '@/components/shar
 import { FadeIn } from '@/components/shared/PageTransition';
 import { useViewport } from '@/contexts/ViewportContext';
 
+import { localizedCourseName } from '@/lib/course';
+
 export default function PeopleStudentsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isMobile } = useViewport();
   const { data: students = [] } = useSWR('students', api.students);
   const [search, setSearch] = useState('');
@@ -25,8 +27,8 @@ export default function PeopleStudentsPage() {
         mobile={isMobile}
         action={
           <div className="flex gap-2">
-            {!isMobile && <button className="btn-outline-soft !rounded-xl"><Download size={14}/> {t('common.export')}</button>}
-            <button className="btn-primary !rounded-xl"><Link2 size={14}/> {!isMobile && t('people.inviteStudent')}</button>
+            {!isMobile && <button className="btn-outline-soft"><Download size={14}/> {t('common.export')}</button>}
+            <button className="btn-primary"><Link2 size={14}/> {!isMobile && t('people.inviteStudent')}</button>
           </div>
         }
       />
@@ -42,7 +44,7 @@ export default function PeopleStudentsPage() {
               <select className="input-field !w-auto text-sm"><option>{t('people.allCommunities')}</option></select>
               <select className="input-field !w-auto text-sm"><option>{t('people.allCourses')}</option></select>
               <select className="input-field !w-auto text-sm"><option>{t('people.allStatuses')}</option></select>
-              <button className="btn-outline-soft !text-xs !rounded-xl"><SlidersHorizontal size={12}/> {t('people.moreFilters')}</button>
+              <button className="btn-outline-soft !text-xs"><SlidersHorizontal size={12}/> {t('people.moreFilters')}</button>
             </div>
           )}
         </div>
@@ -119,7 +121,7 @@ export default function PeopleStudentsPage() {
                   <div className="text-[11px] text-[var(--ink-muted)] truncate">{s.email}</div>
                   {s.course && (
                     <div className="mt-2">
-                      <div className="text-[11px] text-[var(--ink-muted)] mb-1">{s.course.name} · {s.progress}%</div>
+                      <div className="text-[11px] text-[var(--ink-muted)] mb-1">{localizedCourseName(s.course, i18n.language)} · {s.progress}%</div>
                       <ProgressBar value={s.progress} color={s.community?.color || 'green'}/>
                     </div>
                   )}

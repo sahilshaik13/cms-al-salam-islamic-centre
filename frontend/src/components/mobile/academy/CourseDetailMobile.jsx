@@ -8,23 +8,42 @@ import { StatusPill, Avatar } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { colorFor } from '@/lib/colors';
 
+import { localizedCourseName, courseIllustrationSrc } from '@/lib/course';
+import { localizedName } from '@/lib/content';
+
 export default function CourseDetailMobile() {
   const { communityId, courseId } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: course } = useSWR(['course', courseId], () => api.course(courseId));
   if (!course) return <div className="p-4">{t('common.loading')}</div>;
   const cc = colorFor(course.color);
+  const courseName = localizedCourseName(course, i18n.language);
+  const illustrationSrc = courseIllustrationSrc(course);
 
   return (
     <div className="pb-6" data-testid="course-detail-mobile">
-      <div className="h-44 relative flex items-end justify-center" style={{ background: cc.soft + '90' }}>
-        <Link to={`/academy/content/${communityId}/courses`} className="absolute top-3 left-3 w-9 h-9 bg-white rounded-full flex items-center justify-center"><ChevronLeft size={18}/></Link>
-        <button className="absolute top-3 right-3 px-3 py-1.5 bg-white rounded-full text-xs font-semibold"><Edit size={11} className="inline mr-1"/> {t('common.edit')}</button>
-        <BookOpen size={80} style={{ color: cc.accent }} className="opacity-40 mb-6"/>
+      <div
+        className="course-card-artwork course-card-artwork--compact relative overflow-hidden"
+        style={{ backgroundColor: illustrationSrc ? undefined : `${cc.soft}90` }}
+      >
+        {illustrationSrc ? (
+          <img
+            src={illustrationSrc}
+            alt=""
+            className="course-card-artwork__illustration"
+            decoding="async"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-end justify-center">
+            <BookOpen size={80} style={{ color: cc.accent }} className="opacity-40 mb-6" />
+          </div>
+        )}
+        <Link to={`/academy/communities/${communityId}/courses`} className="absolute top-3 left-3 z-20 w-9 h-9 bg-white rounded-lg flex items-center justify-center"><ChevronLeft size={18}/></Link>
+        <button className="absolute top-3 right-3 z-20 px-3 py-1.5 bg-white rounded-lg text-xs font-semibold"><Edit size={11} className="inline mr-1"/> {t('common.edit')}</button>
       </div>
 
       <div className="px-4 mt-4">
-        <h1 className="text-xl font-bold tracking-wide uppercase">{course.name}</h1>
+        <h1 className={`text-xl font-bold ${i18n.language === 'ar' ? '' : 'tracking-wide uppercase'}`}>{courseName}</h1>
         <p className="text-sm text-[var(--ink-muted)] mt-1">{course.description}</p>
         <div className="flex items-center gap-3 mt-3 text-xs">
           <StatusPill status={course.status} dot/>
@@ -59,17 +78,17 @@ export default function CourseDetailMobile() {
       <FadeIn delay={0.18} className="px-4 mt-6">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-bold">{t('course.chaptersIn')} ({course.chapters.length})</h3>
-          <button className="btn-primary !p-2 !rounded-full"><Plus size={14}/></button>
+          <button className="btn-primary !p-2"><Plus size={14}/></button>
         </div>
         <div className="space-y-3">
           {course.chapters.map((ch, idx) => {
             const cc2 = colorFor(ch.color);
             return (
-              <Link key={ch.id} to={`/academy/content/${communityId}/courses/${courseId}/chapters/${ch.id}`} className="card-soft p-3 flex items-center gap-3">
+              <Link key={ch.id} to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}`} className="card-soft p-3 flex items-center gap-3">
                 <div className="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg shrink-0" style={{ background: cc2.soft + '70', color: cc2.accent }}>{String(idx+1).padStart(2,'0')}</div>
                 <div className="flex-1 min-w-0">
                   <span className="text-[10px] font-semibold uppercase block" style={{ color: cc2.accent }}>Chapter {idx+1}</span>
-                  <h4 className="font-bold text-sm truncate">{ch.name}</h4>
+                  <h4 className="font-bold text-sm truncate">{localizedName(ch, i18n.language)}</h4>
                   <div className="text-[11px] text-[var(--ink-muted)]">{ch.lessons_count} lessons</div>
                 </div>
                 <ArrowRight size={14} className="text-[var(--brand-pink)]"/>

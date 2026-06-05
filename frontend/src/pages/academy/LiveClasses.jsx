@@ -29,7 +29,7 @@ export default function LiveClassesPage() {
           <h1 className={isMobile ? 'text-lg font-bold' : 'text-3xl font-bold mb-1'}>{t('live.title')}</h1>
           <p className={isMobile ? 'text-xs text-[var(--ink-muted)]' : 'text-[var(--ink-muted)]'}>{t('live.subtitle')}</p>
         </div>
-        <button className="btn-primary !rounded-xl"><Plus size={14}/> {!isMobile && t('live.schedule')}</button>
+        <button className="btn-primary"><Plus size={14}/> {!isMobile && t('live.schedule')}</button>
       </div>
 
       <div className="flex border-b border-[var(--outline)]/40 mb-6 overflow-x-auto scrollbar-hide">

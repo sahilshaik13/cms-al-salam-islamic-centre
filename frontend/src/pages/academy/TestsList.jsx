@@ -8,13 +8,14 @@ import { StatusPill } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { useViewport } from '@/contexts/ViewportContext';
 import { colorFor } from '@/lib/colors';
+import { localizedName, localizedDescription, localizedAttachTarget, matchesLocalizedSearch } from '@/lib/content';
 
 export default function TestsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isMobile } = useViewport();
   const { data: tests = [] } = useSWR('tests', api.tests);
   const [search, setSearch] = useState('');
-  const filtered = tests.filter(t => t.name.toLowerCase().includes(search.toLowerCase()));
+  const filtered = tests.filter((tst) => matchesLocalizedSearch(tst, search, i18n.language));
 
   return (
     <div className={isMobile ? 'px-4 py-5' : 'p-8'} data-testid="tests-list">
@@ -22,7 +23,7 @@ export default function TestsListPage() {
         <div>
           <h1 className={isMobile ? 'text-lg font-bold' : 'text-3xl font-bold mb-1'}>{t('tests.title')}</h1>
         </div>
-        <Link to="/academy/tests/builder/new" className="btn-primary !rounded-xl"><Plus size={14}/> {!isMobile && t('tests.createTest')}</Link>
+        <Link to="/academy/tests/builder/new" className="btn-primary"><Plus size={14}/> {!isMobile && t('tests.createTest')}</Link>
       </div>
 
       <div className="flex border-b border-[var(--outline)]/40 mb-5">
@@ -54,15 +55,15 @@ export default function TestsListPage() {
                 <div className="flex items-start gap-3 mb-3">
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: cc.soft + '70', color: cc.accent }}><ClipboardList size={16}/></div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold leading-tight">{tst.name}</h3>
-                    <p className="text-xs text-[var(--ink-muted)] line-clamp-2 mt-1">{tst.description}</p>
+                    <h3 className="font-bold leading-tight">{localizedName(tst, i18n.language)}</h3>
+                    <p className="text-xs text-[var(--ink-muted)] line-clamp-2 mt-1">{localizedDescription(tst, i18n.language)}</p>
                   </div>
                   <StatusPill status={tst.status}/>
                 </div>
                 <div className="grid grid-cols-2 gap-y-2 text-xs mb-4 pt-3 border-t border-[var(--outline)]/30">
                   <div><span className="text-[var(--ink-muted)]">{t('tests.questions')}: </span><span className="font-bold">{tst.questions_count}</span></div>
                   <div><span className="text-[var(--ink-muted)]">{t('tests.passMark')}: </span><span className="font-bold">{tst.pass_mark}%</span></div>
-                  <div className="col-span-2"><span className="text-[var(--ink-muted)]">{t('tests.attachedTo')}: </span><span className="font-bold">{tst.attach_target}</span></div>
+                  <div className="col-span-2"><span className="text-[var(--ink-muted)]">{t('tests.attachedTo')}: </span><span className="font-bold">{localizedAttachTarget(tst, i18n.language)}</span></div>
                   <div className="col-span-2"><span className={`pill ${auto ? 'pill-success' : 'pill-pink'}`}>{auto ? t('tests.autoGraded') : t('tests.manualGraded')}</span></div>
                 </div>
                 <div className="flex items-center gap-2 mt-auto">

@@ -1,56 +1,97 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import '@/App.css';
+import '@/i18n';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { AdaptiveShell } from '@/components/shared/AdaptiveShell';
+import { AuthTransitionLayout } from '@/components/shared/PageTransition';
+import LoginPage from '@/pages/Login';
+import AppSelector from '@/pages/AppSelector';
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+import {
+  OverviewPage,
+  CommunitiesPage,
+  CommunityDetailPage,
+  CourseListPage,
+  CourseDetailPage,
+  ChapterDetailPage,
+  LessonEditorPage,
+  MediaPickerRoutePage,
+} from '@/pages/academy/AcademyScreens';
+import PeopleStudentsPage from '@/pages/academy/PeopleStudents';
+import PeopleTeachersPage from '@/pages/academy/PeopleTeachers';
+import StudentDetailPage from '@/pages/academy/StudentDetail';
+import TeacherDetailPage from '@/pages/academy/TeacherDetail';
+import { StudentInvitesPage, TeacherInvitesPage } from '@/pages/academy/Invites';
+import LiveClassesPage from '@/pages/academy/LiveClasses';
+import LiveClassDetailPage from '@/pages/academy/LiveClassDetail';
+import TestsListPage from '@/pages/academy/TestsList';
+import TestBuilderPage from '@/pages/academy/TestBuilder';
+import PendingGradingPage from '@/pages/academy/PendingGrading';
+import GradeSubmissionPage from '@/pages/academy/GradeSubmission';
+import SettingsPage from '@/pages/academy/Settings';
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+function LegacyContentRedirect() {
+  const location = useLocation();
+  const next = location.pathname.replace('/academy/content', '/academy/communities');
+  return <Navigate to={`${next}${location.search}${location.hash}`} replace />;
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AuthTransitionLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/app-selector"
+            element={
+              <ProtectedRoute>
+                <AppSelector />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+        <Route
+          path="/academy"
+          element={
+            <ProtectedRoute>
+              <AdaptiveShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<OverviewPage />} />
+          <Route path="communities" element={<CommunitiesPage />} />
+          <Route path="communities/media" element={<MediaPickerRoutePage />} />
+          <Route path="communities/lesson/:lessonId" element={<LessonEditorPage />} />
+          <Route path="communities/:communityId" element={<CommunityDetailPage />} />
+          <Route path="communities/:communityId/courses" element={<CourseListPage />} />
+          <Route path="communities/:communityId/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="communities/:communityId/courses/:courseId/chapters" element={<CourseDetailPage />} />
+          <Route
+            path="communities/:communityId/courses/:courseId/chapters/:chapterId"
+            element={<ChapterDetailPage />}
+          />
+          <Route path="content/*" element={<LegacyContentRedirect />} />
+          <Route path="people" element={<PeopleStudentsPage />} />
+          <Route path="people/teachers" element={<PeopleTeachersPage />} />
+          <Route path="people/students/:studentId" element={<StudentDetailPage />} />
+          <Route path="people/teachers/:teacherId" element={<TeacherDetailPage />} />
+          <Route path="people/student-invites" element={<StudentInvitesPage />} />
+          <Route path="people/teacher-invites" element={<TeacherInvitesPage />} />
+          <Route path="live" element={<LiveClassesPage />} />
+          <Route path="live/:classId" element={<LiveClassDetailPage />} />
+          <Route path="tests" element={<TestsListPage />} />
+          <Route path="tests/pending" element={<PendingGradingPage />} />
+          <Route path="tests/pending/:submissionId" element={<GradeSubmissionPage />} />
+          <Route path="tests/builder/:testId" element={<TestBuilderPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+      <Toaster position="top-center" richColors />
+    </BrowserRouter>
+  );
+}

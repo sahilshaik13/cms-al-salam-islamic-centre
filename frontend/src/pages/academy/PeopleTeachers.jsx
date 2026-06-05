@@ -27,7 +27,7 @@ export default function PeopleTeachersPage() {
         titleKey="people.teachers"
         subtitleKey="people.teachersSubtitle"
         mobile={isMobile}
-        action={<button className="btn-primary !rounded-xl"><Plus size={14}/> {!isMobile && t('people.addTeacher')}</button>}
+        action={<button className="btn-primary"><Plus size={14}/> {!isMobile && t('people.addTeacher')}</button>}
       />
 
       <div className={isMobile ? 'px-4' : 'px-8'}>
@@ -41,7 +41,7 @@ export default function PeopleTeachersPage() {
               <select className="input-field !w-auto text-sm"><option>{t('people.allCommunities')}</option></select>
               <select className="input-field !w-auto text-sm"><option>{t('people.allPermissions')}</option></select>
               <select className="input-field !w-auto text-sm"><option>{t('people.allStatuses')}</option></select>
-              <button className="btn-outline-soft !text-xs !rounded-xl">{t('people.clearFilters')}</button>
+              <button className="btn-outline-soft !text-xs">{t('people.clearFilters')}</button>
             </div>
           )}
         </div>

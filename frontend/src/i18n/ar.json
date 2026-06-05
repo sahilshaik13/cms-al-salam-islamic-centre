@@ -2,7 +2,7 @@
   "brand": { "name": "مركز السلام", "academy": "الأكاديمية" },
   "nav": {
     "overview": "نظرة عامة",
-    "content": "المحتوى",
+    "communities": "المجتمعات",
     "people": "الأشخاص",
     "liveClasses": "حصص مباشرة",
     "testsGrading": "الاختبارات والتقييم",
@@ -47,6 +47,11 @@
     "createInvite": "إنشاء دعوة",
     "copyLink": "نسخ الرابط",
     "needHelp": "بحاجة إلى مساعدة؟"
+  },
+  "editor": {
+    "draftSaved": "تم حفظ المسودة في هذه الجلسة.",
+    "publishedSuccess": "تم النشر والحفظ في هذه الجلسة.",
+    "saveError": "تعذّر الحفظ. يرجى المحاولة مرة أخرى."
   },
   "login": {
     "title": "تسجيل الدخول",
@@ -107,7 +112,8 @@
     "teachersTitle": "المدرّسون",
     "teachersDesc": "المدرّسون المعيّنون لهذا المجتمع.",
     "assignTeacher": "تعيين مدرّس",
-    "coursesIn": "الدورات في هذا المجتمع"
+    "coursesIn": "الدورات في هذا المجتمع",
+    "viewAllCourses": "عرض جميع الدورات"
   },
   "courses": {
     "title": "الدورات",
@@ -118,7 +124,9 @@
     "lessons": "دروس",
     "chapters": "فصول",
     "students": "طلاب",
-    "viewCommunity": "عرض المجتمع"
+    "viewCommunity": "عرض المجتمع",
+    "showingRange": "عرض {{from}}–{{to}} من {{total}} دورة",
+    "noResults": "لا توجد دورات مطابقة للبحث."
   },
   "course": {
     "editCourse": "تعديل الدورة",
@@ -146,6 +154,9 @@
     "reorderHint": "اسحب وأفلت لإعادة ترتيب الفصول."
   },
   "chapter": {
+    "label": "الفصل {{number}}",
+    "test": "اختبار",
+    "noTest": "لا يوجد اختبار",
     "addLesson": "إضافة درس",
     "attachTest": "إرفاق اختبار",
     "lessons": "الدروس",
@@ -159,7 +170,11 @@
     "auto": "تلقائي",
     "manual": "يدوي",
     "viewEditTest": "عرض / تعديل الاختبار",
-    "reorderHint": "اسحب وأفلت لإعادة ترتيب الدروس."
+    "reorderHint": "اسحب وأفلت لإعادة ترتيب الدروس.",
+    "pageTitle": "الفصل: {{name}}",
+    "testAttachedLabel": "اختبار واحد مرفق",
+    "noTestAttached": "لا يوجد اختبار مرفق",
+    "unlockRuleDesc": "يجب على الطلاب إكمال الفصل السابق لفتح هذا الفصل."
   },
   "lesson": {
     "editTitle": "تعديل الدرس",
@@ -184,7 +199,15 @@
     "duration": "المدة",
     "status": "الحالة",
     "readyToPublish": "هذا الدرس جاهز للنشر.",
-    "readyToPublishDesc": "سيشاهده الطلاب في الدورة بعد النشر."
+    "readyToPublishDesc": "سيشاهده الطلاب في الدورة بعد النشر.",
+    "breadcrumbLesson": "الدرس",
+    "statusPublished": "مرئي للطلاب.",
+    "statusDraft": "مرئي للموظفين فقط.",
+    "statusScheduled": "النشر في تاريخ لاحق.",
+    "audioLesson": "درس صوتي",
+    "pdfLesson": "درس PDF",
+    "documentLesson": "درس مستند",
+    "textLesson": "درس نصي"
   },
   "media": {
     "title": "اختيار الوسائط",
@@ -203,7 +226,16 @@
     "uploaded": "تاريخ الرفع",
     "replace": "استبدال",
     "remove": "إزالة",
-    "select": "اختيار"
+    "select": "اختيار",
+    "searchPlaceholder": "ابحث في الوسائط…",
+    "types": {
+      "image": "صورة",
+      "video": "فيديو",
+      "pdf": "PDF",
+      "audio": "صوت"
+    },
+    "uploadSuccess": "تم رفع الملف بنجاح.",
+    "uploadError": "فشل الرفع. يرجى المحاولة مرة أخرى."
   },
   "people": {
     "students": "الطلاب",

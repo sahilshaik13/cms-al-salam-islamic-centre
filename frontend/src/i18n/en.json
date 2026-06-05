@@ -2,7 +2,7 @@
   "brand": { "name": "Markaz Al Salam", "academy": "Academy" },
   "nav": {
     "overview": "Overview",
-    "content": "Content",
+    "communities": "Communities",
     "people": "People",
     "liveClasses": "Live Classes",
     "testsGrading": "Tests & Grading",
@@ -47,6 +47,11 @@
     "createInvite": "Create Invite",
     "copyLink": "Copy Link",
     "needHelp": "Need help?"
+  },
+  "editor": {
+    "draftSaved": "Draft saved to this session.",
+    "publishedSuccess": "Published and saved to this session.",
+    "saveError": "Could not save. Please try again."
   },
   "login": {
     "title": "CMS Login",
@@ -107,7 +112,8 @@
     "teachersTitle": "Teachers",
     "teachersDesc": "Teachers assigned to this community.",
     "assignTeacher": "Assign Teacher",
-    "coursesIn": "Courses in this Community"
+    "coursesIn": "Courses in this Community",
+    "viewAllCourses": "View all courses"
   },
   "courses": {
     "title": "Courses",
@@ -118,7 +124,9 @@
     "lessons": "Lessons",
     "chapters": "Chapters",
     "students": "Students",
-    "viewCommunity": "View Community"
+    "viewCommunity": "View Community",
+    "showingRange": "Showing {{from}}–{{to}} of {{total}} courses",
+    "noResults": "No courses match your search."
   },
   "course": {
     "editCourse": "Edit Course",
@@ -146,6 +154,9 @@
     "reorderHint": "Drag and drop to reorder chapters."
   },
   "chapter": {
+    "label": "Chapter {{number}}",
+    "test": "Test",
+    "noTest": "No Test",
     "addLesson": "Add Lesson",
     "attachTest": "Attach Test",
     "lessons": "Lessons",
@@ -159,7 +170,11 @@
     "auto": "Auto",
     "manual": "Manual",
     "viewEditTest": "View / Edit Test",
-    "reorderHint": "Drag and drop to reorder lessons."
+    "reorderHint": "Drag and drop to reorder lessons.",
+    "pageTitle": "Chapter: {{name}}",
+    "testAttachedLabel": "1 Test Attached",
+    "noTestAttached": "No Test Attached",
+    "unlockRuleDesc": "Students must complete the previous chapter to unlock this one."
   },
   "lesson": {
     "editTitle": "Edit Lesson",
@@ -184,7 +199,15 @@
     "duration": "Duration",
     "status": "Status",
     "readyToPublish": "This lesson is ready to publish.",
-    "readyToPublishDesc": "Students will see it in the course after publishing."
+    "readyToPublishDesc": "Students will see it in the course after publishing.",
+    "breadcrumbLesson": "Lesson",
+    "statusPublished": "Visible to students.",
+    "statusDraft": "Only visible to staff.",
+    "statusScheduled": "Publish at a later date.",
+    "audioLesson": "Audio Lesson",
+    "pdfLesson": "PDF Lesson",
+    "documentLesson": "Document Lesson",
+    "textLesson": "Text Lesson"
   },
   "media": {
     "title": "Choose Media",
@@ -203,7 +226,16 @@
     "uploaded": "Uploaded",
     "replace": "Replace",
     "remove": "Remove",
-    "select": "Select"
+    "select": "Select",
+    "searchPlaceholder": "Search media…",
+    "types": {
+      "image": "Image",
+      "video": "Video",
+      "pdf": "PDF",
+      "audio": "Audio"
+    },
+    "uploadSuccess": "File uploaded successfully.",
+    "uploadError": "Upload failed. Please try again."
   },
   "people": {
     "students": "Students",

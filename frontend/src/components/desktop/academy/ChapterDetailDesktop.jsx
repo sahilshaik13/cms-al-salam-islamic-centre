@@ -3,157 +3,252 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { api } from '@/lib/api';
-import { Plus, Link2, GripVertical, Edit, ArrowRight, Settings as SettingsIcon, BookOpen, Eye, Globe, ClipboardList, Play, FileText, Headphones, File } from 'lucide-react';
+import {
+  Plus,
+  Link2,
+  GripVertical,
+  Edit,
+  ArrowRight,
+  BookOpen,
+  Eye,
+  Globe,
+  ClipboardList,
+  Play,
+  FileText,
+  Headphones,
+  File,
+  Lock,
+  Clock,
+} from 'lucide-react';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { StatusPill, Avatar } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { localizedCommunityName } from '@/lib/community';
+import { localizedCourseName } from '@/lib/course';
+import { localizedName, localizedDescription } from '@/lib/content';
 import { colorFor } from '@/lib/colors';
 
 const TYPE_STYLE = {
-  Video:    { pill: 'pill-pink',   Icon: Play, bg: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]' },
-  Text:     { pill: 'pill-info',   Icon: FileText, bg: 'bg-[var(--accent-blue-tint)] text-[var(--accent-blue)]' },
-  Audio:    { pill: 'pill-teal',   Icon: Headphones, bg: 'bg-[var(--accent-teal-tint)] text-[var(--accent-teal)]' },
-  PDF:      { pill: 'pill-orange', Icon: File, bg: 'bg-[var(--accent-orange-tint)] text-[var(--accent-orange)]' },
-  Document: { pill: 'pill-neutral',Icon: FileText, bg: 'bg-[var(--surface-container)] text-[var(--ink-muted)]' },
+  Video: { Icon: Play, badge: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]', icon: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]' },
+  Text: { Icon: FileText, badge: 'bg-[var(--accent-blue-tint)] text-[var(--accent-blue)]', icon: 'bg-[var(--accent-blue-tint)] text-[var(--accent-blue)]' },
+  Audio: { Icon: Headphones, badge: 'bg-[var(--accent-teal-tint)] text-[var(--accent-teal)]', icon: 'bg-[var(--accent-teal-tint)] text-[var(--accent-teal)]' },
+  PDF: { Icon: File, badge: 'bg-[var(--accent-orange-tint)] text-[var(--accent-orange)]', icon: 'bg-[var(--accent-orange-tint)] text-[var(--accent-orange)]' },
+  Document: { Icon: FileText, badge: 'bg-[var(--surface-container)] text-[var(--ink-muted)]', icon: 'bg-[var(--surface-container)] text-[var(--ink-muted)]' },
 };
 
 export default function ChapterDetailDesktop() {
   const { communityId, courseId, chapterId } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
   const { data: course } = useSWR(['course', courseId], () => api.course(courseId));
   const { data: chapter } = useSWR(['chapter', chapterId], () => api.chapter(chapterId));
+
   if (!chapter || !course) return <div className="p-8">{t('common.loading')}</div>;
+
   const cc = colorFor(chapter.color);
+  const courseName = localizedCourseName(course, i18n.language);
+  const communityLabel = community ? localizedCommunityName(community, i18n.language) : '...';
+  const chapterName = localizedName(chapter, i18n.language);
+  const chapterDesc = localizedDescription(chapter, i18n.language);
+  const teacherName = course.teacher?.name || 'Markaz Admin';
+  const teacherInitials = course.teacher?.initials || 'MA';
+  const teacherColor = course.teacher?.avatar_color || 'green';
 
   return (
-    <div className="p-8" data-testid="chapter-detail-desktop">
-      <div className="flex justify-between items-center mb-10">
-        <Breadcrumb items={[
-          { label: t('nav.content'), to: '/academy/content' },
-          { label: course?.community_id || 'Community', to: `/academy/content/${communityId}` },
-          { label: course?.name, to: `/academy/content/${communityId}/courses/${courseId}` },
-          { label: chapter.name },
-        ]}/>
-        <div className="flex gap-3">
-          <Link to={`/academy/content/lesson/new?chapter=${chapterId}`} className="btn-primary !rounded-xl"><Plus size={16}/> {t('chapter.addLesson')}</Link>
-          <button className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold bg-[var(--accent-teal-tint)] text-[var(--accent-teal)] hover:bg-[var(--accent-teal-soft)]"><Link2 size={16}/> {t('chapter.attachTest')}</button>
+    <div className="p-8 max-w-6xl mx-auto" data-testid="chapter-detail-desktop">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
+        <Breadcrumb
+          items={[
+            { label: t('nav.communities'), to: '/academy/communities' },
+            { label: communityLabel, to: `/academy/communities/${communityId}` },
+            { label: courseName, to: `/academy/communities/${communityId}/courses/${courseId}` },
+            { label: chapterName },
+          ]}
+        />
+        <div className="flex gap-3 shrink-0 flex-wrap">
+          <Link
+            to={`/academy/communities/lesson/new?chapter=${chapterId}`}
+            className="btn-primary"
+          >
+            <Plus size={16} /> {t('chapter.addLesson')}
+          </Link>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm bg-[var(--accent-blue-tint)] text-[var(--accent-blue)] border border-[var(--accent-blue-soft)] hover:bg-[var(--accent-blue-soft)] transition-colors"
+          >
+            <Link2 size={16} /> {t('chapter.attachTest')}
+          </button>
         </div>
       </div>
 
       <FadeIn delay={0.05}>
-        <div className="flex items-start gap-6 mb-10">
-          <div className="w-24 h-24 rounded-full flex items-center justify-center" style={{ background: cc.soft + '70', color: cc.accent }}>
-            <BookOpen size={36}/>
+        <div className="flex items-start gap-6 mb-8 min-w-0">
+          <div
+            className="w-24 h-24 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: `${cc.soft}99`, color: cc.accent }}
+          >
+            <BookOpen size={36} />
           </div>
-          <div>
-            <h2 className="text-3xl font-bold mb-2">Chapter: {chapter.name}</h2>
-            <p className="text-[var(--ink-muted)] text-lg mb-4">{chapter.description}</p>
-            <div className="flex items-center gap-6 text-sm">
-              <span className="flex items-center gap-2 text-[var(--ink-muted)] font-medium"><BookOpen size={16} className="text-[var(--brand-sage)]"/> {chapter.lessons.length} {t('chapter.lessons')}</span>
-              <span className="flex items-center gap-2 text-[var(--ink-muted)] font-medium"><ClipboardList size={16} className="text-[var(--brand-sage)]"/> {chapter.test ? '1 Test Attached' : 'No Test'}</span>
-              <StatusPill status={chapter.status} dot/>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-3xl font-bold mb-2 break-words">
+              {t('chapter.pageTitle', { name: chapterName })}
+            </h1>
+            <p className="text-[var(--ink-muted)] text-base mb-4 max-w-2xl">{chapterDesc}</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <span className="inline-flex items-center gap-2 font-medium text-[var(--ink-muted)]">
+                <BookOpen size={16} className="text-[var(--brand-sage)]" />
+                {chapter.lessons.length} {t('chapter.lessons')}
+              </span>
+              <span className="inline-flex items-center gap-2 font-medium text-[var(--ink-muted)]">
+                <ClipboardList size={16} className="text-[var(--brand-sage)]" />
+                {chapter.test ? t('chapter.testAttachedLabel') : t('chapter.noTestAttached')}
+              </span>
+              <StatusPill status={chapter.status} dot />
             </div>
           </div>
         </div>
       </FadeIn>
 
-      <div className="flex gap-8">
-        <FadeIn delay={0.12} className="flex-1">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] gap-8 items-start">
+        <FadeIn delay={0.12} className="min-w-0">
           <div className="card-soft overflow-hidden">
-            <div className="p-5 border-b border-[var(--outline)]/40">
-              <h3 className="font-bold">{t('chapter.lessons')} ({chapter.lessons.length})</h3>
+            <div className="px-5 py-4 border-b border-[var(--outline)]/40 bg-white">
+              <h2 className="font-bold text-base">
+                {t('chapter.lessons')} ({chapter.lessons.length})
+              </h2>
             </div>
-            <div className="divide-y divide-[var(--outline)]/30 p-2">
+            <div className="divide-y divide-[var(--outline)]/30">
               {chapter.lessons.map((l, idx) => {
                 const ts = TYPE_STYLE[l.type] || TYPE_STYLE.Document;
+                const TypeIcon = ts.Icon;
                 return (
-                  <div key={l.id} className="flex items-center gap-4 p-3 hover:bg-[var(--surface-container-low)]/60 rounded-xl group">
-                    <button className="text-[var(--outline-strong)] cursor-grab opacity-50 group-hover:opacity-100"><GripVertical size={16}/></button>
-                    <div className="w-12 h-12 bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] font-bold rounded-xl flex items-center justify-center text-lg">{String(idx+1).padStart(2,'0')}</div>
-                    <div className={`w-10 h-10 rounded-full ${ts.bg} flex items-center justify-center shrink-0`}>
-                      <ts.Icon size={16}/>
+                  <div
+                    key={l.id}
+                    className="flex flex-wrap items-center gap-3 px-4 py-4 hover:bg-[var(--surface-container-low)]/50 transition-colors group lg:flex-nowrap lg:gap-4"
+                  >
+                    <button
+                      type="button"
+                      className="text-[var(--outline-strong)] cursor-grab opacity-40 group-hover:opacity-100 shrink-0"
+                      aria-label="Reorder lesson"
+                    >
+                      <GripVertical size={16} />
+                    </button>
+                    <div className="w-11 h-11 bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] font-bold rounded-xl flex items-center justify-center text-sm shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold truncate">{l.name}</h4>
-                      <span className={`inline-block mt-0.5 px-2 py-0.5 ${ts.bg} text-xs font-semibold rounded-md`}>{l.type}</span>
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${ts.icon}`}>
+                      <TypeIcon size={16} />
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-[var(--ink-muted)] w-20 shrink-0">
+                    <div className="flex-1 min-w-[10rem]">
+                      <h3 className="font-bold text-sm leading-snug">{localizedName(l, i18n.language)}</h3>
+                      <span className={`inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold rounded-md ${ts.badge}`}>
+                        {l.type}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-sm text-[var(--ink-muted)] w-16 shrink-0">
+                      <Clock size={13} className="text-[var(--ink-soft)]" />
                       {l.duration || '—'}
                     </div>
-                    <StatusPill status={l.status} className="w-20 shrink-0 !justify-center"/>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button className="btn-outline-soft !py-1.5 !px-3 !text-xs"><Edit size={11}/> {t('common.edit')}</button>
-                      <Link to={`/academy/content/lesson/${l.id}`} className="btn-primary !py-1.5 !px-3 !text-xs">{t('common.open')} <ArrowRight size={12}/></Link>
+                    <StatusPill status={l.status} className="shrink-0" />
+                    <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto">
+                      <button type="button" className="btn-outline-soft !py-1.5 !px-3 !text-xs">
+                        <Edit size={11} /> {t('common.edit')}
+                      </button>
+                      <Link
+                        to={`/academy/communities/lesson/${l.id}`}
+                        className="btn-primary !py-1.5 !px-3 !text-xs"
+                      >
+                        {t('common.open')} <ArrowRight size={12} />
+                      </Link>
                     </div>
                   </div>
                 );
               })}
             </div>
-            <div className="p-4 border-t border-[var(--outline)]/40 flex items-center justify-center text-sm text-[var(--ink-muted)] gap-2">
+            <div className="px-5 py-4 border-t border-[var(--outline)]/40 flex items-center justify-center text-sm text-[var(--ink-muted)] gap-2 bg-[var(--surface-container-low)]/30">
+              <Lock size={13} />
               {t('chapter.reorderHint')}
             </div>
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.18} className="w-80 shrink-0 space-y-6">
-          <div className="card-soft p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="font-bold">{t('chapter.settings')}</h3>
-              <SettingsIcon size={16} className="text-[var(--ink-soft)]"/>
-            </div>
-            <div className="space-y-6">
-              <div className="flex gap-4">
-                <div className="w-10 h-10 rounded-full bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] flex items-center justify-center shrink-0"><Eye size={16}/></div>
-                <div>
-                  <h4 className="font-bold text-sm mb-1">Unlock Rule</h4>
-                  <p className="text-xs text-[var(--ink-muted)] mb-2">Students must complete the previous chapter to unlock this one.</p>
+        <FadeIn delay={0.18} className="min-w-0 space-y-5">
+          <div className="card-soft p-5 overflow-hidden">
+            <h3 className="font-bold text-base mb-5">{t('chapter.settings')}</h3>
+            <div className="space-y-5">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] flex items-center justify-center shrink-0">
+                  <Lock size={16} />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-semibold text-sm mb-1">{t('course.unlockRule')}</h4>
+                  <p className="text-xs text-[var(--ink-muted)] mb-2 leading-relaxed">
+                    {t('chapter.unlockRuleDesc')}
+                  </p>
                   <span className="pill pill-success">{t('course.sequentialUnlock')}</span>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-4 py-4 border-y border-[var(--outline)]/30">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-[var(--accent-teal-tint)] text-[var(--accent-teal)] flex items-center justify-center shrink-0"><Globe size={16}/></div>
-                  <div>
-                    <h4 className="font-bold text-sm">{t('chapter.publishStatus')}</h4>
-                    <StatusPill status={chapter.status} className="mt-1"/>
+
+              <div className="flex items-center justify-between gap-3 py-4 border-y border-[var(--outline)]/30 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[var(--accent-teal-tint)] text-[var(--accent-teal)] flex items-center justify-center shrink-0">
+                    <Globe size={16} />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm">{t('chapter.publishStatus')}</h4>
+                    <StatusPill status={chapter.status} className="mt-1.5" />
                   </div>
                 </div>
-                <button className="btn-outline-soft !px-2 !py-1 !text-xs">{t('chapter.change')}</button>
+                <button type="button" className="btn-outline-soft !px-2.5 !py-1 !text-xs shrink-0">
+                  {t('chapter.change')}
+                </button>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-[var(--surface-container)] text-[var(--ink-soft)] flex items-center justify-center shrink-0"><Avatar initials="MA" color="green" size={28}/></div>
-                  <div>
-                    <h4 className="font-bold text-sm">{t('chapter.assignedTeacher')}</h4>
-                    <div className="text-xs text-[var(--ink-muted)]">Markaz Admin</div>
+
+              <div className="flex items-center justify-between gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar initials={teacherInitials} color={teacherColor} size={40} />
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm">{t('chapter.assignedTeacher')}</h4>
+                    <p className="text-xs text-[var(--ink-muted)] truncate">{teacherName}</p>
                   </div>
                 </div>
-                <button className="btn-outline-soft !px-2 !py-1 !text-xs">{t('chapter.change')}</button>
+                <button type="button" className="btn-outline-soft !px-2.5 !py-1 !text-xs shrink-0">
+                  {t('chapter.change')}
+                </button>
               </div>
             </div>
           </div>
 
           {chapter.test && (
-            <div className="card-soft p-6">
-              <h3 className="font-bold mb-4">{t('chapter.attachedTest')}</h3>
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[var(--brand-pink-tint)] text-[var(--brand-pink)] rounded-full flex items-center justify-center"><ClipboardList size={16}/></div>
-                  <h4 className="font-bold">{chapter.test.name}</h4>
+            <div className="card-soft p-5 overflow-hidden">
+              <h3 className="font-bold text-base mb-4">{t('chapter.attachedTest')}</h3>
+              <div className="flex items-start justify-between gap-3 mb-5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[var(--brand-pink-tint)] text-[var(--brand-pink)] flex items-center justify-center shrink-0">
+                    <ClipboardList size={16} />
+                  </div>
+                  <h4 className="font-bold text-sm break-words">{localizedName(chapter.test, i18n.language)}</h4>
                 </div>
-                <StatusPill status={chapter.test.status}/>
+                <StatusPill status={chapter.test.status} className="shrink-0" />
               </div>
-              <div className="flex gap-6 mb-6 text-sm">
+              <div className="grid grid-cols-2 gap-4 mb-5 text-sm">
                 <div>
                   <p className="text-[var(--ink-muted)] text-xs mb-1">{t('chapter.passMark')}</p>
                   <p className="font-bold text-[var(--brand-pink)]">{chapter.test.pass_mark}%</p>
                 </div>
                 <div>
                   <p className="text-[var(--ink-muted)] text-xs mb-1">{t('chapter.gradingType')}</p>
-                  <p className="font-bold">{chapter.test.grading_type === 'Manual' ? t('chapter.manual') : t('chapter.auto')}</p>
+                  <p className="font-bold">
+                    {chapter.test.grading_type === 'Manual' ? t('chapter.manual') : t('chapter.auto')}
+                  </p>
                 </div>
               </div>
-              <Link to={`/academy/tests/builder/${chapter.test.id}`} className="btn-outline-soft w-full !rounded-xl"><Eye size={13}/> {t('chapter.viewEditTest')}</Link>
+              <Link
+                to={`/academy/tests/builder/${chapter.test.id}`}
+                className="btn-outline-soft w-full !justify-center"
+              >
+                <Eye size={13} /> {t('chapter.viewEditTest')}
+              </Link>
             </div>
           )}
         </FadeIn>
