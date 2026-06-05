@@ -1,0 +1,105 @@
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, Menu, X, LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { MasMark, MasWordmark } from '@/components/shared/Logo';
+import { LanguageToggle } from '@/components/shared/LanguageToggle';
+import { useAuth } from '@/contexts/AuthContext';
+import { PageTransition } from '@/components/shared/PageTransition';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const TABS = [
+  { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
+  { to: '/academy/content', icon: BookOpen, key: 'content' },
+  { to: '/academy/people', icon: Users, key: 'people' },
+  { to: '/academy/live', icon: Video, key: 'liveClasses' },
+  { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
+];
+
+export const MobileShell = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { t } = useTranslation();
+  const { user, logout } = useAuth();
+  const [drawer, setDrawer] = useState(false);
+
+  const isActive = (it) => it.exact ? location.pathname === it.to : location.pathname.startsWith(it.to);
+
+  return (
+    <div className="flex flex-col h-[100svh] overflow-hidden bg-[var(--surface)]" data-testid="mobile-shell">
+      {/* Top bar */}
+      <header className="flex items-center justify-between px-4 py-3 bg-[var(--surface-container-low)] border-b border-[var(--outline)]/40 z-30">
+        <button data-testid="menu-btn" onClick={() => setDrawer(true)} className="p-2 rounded-full hover:bg-white">
+          <Menu size={20} />
+        </button>
+        <div className="flex items-center gap-2">
+          <MasMark size={32} />
+          <MasWordmark small />
+        </div>
+        <LanguageToggle compact />
+      </header>
+
+      {/* Content */}
+      <main className="flex-1 overflow-y-auto pb-20">
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
+      </main>
+
+      {/* Bottom nav */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-[var(--outline)]/40 flex z-40">
+        {TABS.map(tab => (
+          <Link key={tab.key} to={tab.to} data-testid={`mtab-${tab.key}`} className={`mobile-tab ${isActive(tab) ? 'active' : ''}`}>
+            <tab.icon size={20} />
+            <span className="line-clamp-1">{t(`nav.${tab.key}`)}</span>
+          </Link>
+        ))}
+        <button data-testid="mtab-more" onClick={() => setDrawer(true)} className="mobile-tab">
+          <Settings size={20} />
+          <span>{t('nav.more')}</span>
+        </button>
+      </nav>
+
+      {/* Drawer */}
+      <AnimatePresence>
+        {drawer && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/40 z-40"
+              onClick={() => setDrawer(false)}
+            />
+            <motion.aside
+              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
+              transition={{ duration: 0.3, ease: [0.22, 0.9, 0.3, 1] }}
+              className="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 flex flex-col"
+              data-testid="mobile-drawer"
+            >
+              <div className="flex items-center justify-between px-5 py-5 border-b border-[var(--outline)]/40">
+                <div className="flex items-center gap-3">
+                  <MasMark size={36} />
+                  <MasWordmark />
+                </div>
+                <button onClick={() => setDrawer(false)} className="p-2"><X size={18} /></button>
+              </div>
+              <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+                <Link to="/academy/settings" onClick={() => setDrawer(false)} className={`sidebar-item ${isActive({to:'/academy/settings'})? 'active':''}`}><Settings size={18} /> {t('nav.settings')}</Link>
+                <Link to="/app-selector" onClick={() => setDrawer(false)} className="sidebar-item">Switch Workspace</Link>
+              </nav>
+              <div className="p-3 border-t border-[var(--outline)]/40 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[var(--brand-sage-soft)] text-[var(--brand-sage)] flex items-center justify-center font-bold text-sm">{user?.initials || 'MA'}</div>
+                <div className="flex-1 leading-tight">
+                  <div className="font-bold text-sm">{user?.name}</div>
+                  <div className="text-[11px] text-[var(--ink-soft)]">Administrator</div>
+                </div>
+                <button data-testid="m-logout-btn" onClick={() => { logout(); navigate('/login'); }} className="p-1.5">
+                  <LogOut size={16} />
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

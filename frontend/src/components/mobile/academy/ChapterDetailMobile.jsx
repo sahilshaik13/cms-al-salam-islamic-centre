@@ -1,0 +1,67 @@
+import React from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import useSWR from 'swr';
+import { api } from '@/lib/api';
+import { Plus, Link2, ChevronLeft, BookOpen, ArrowRight, Play, FileText, File, Headphones } from 'lucide-react';
+import { StatusPill } from '@/components/shared/Pills';
+import { FadeIn } from '@/components/shared/PageTransition';
+import { colorFor } from '@/lib/colors';
+
+const TYPE_ICON = { Video: Play, Text: FileText, PDF: File, Audio: Headphones };
+
+export default function ChapterDetailMobile() {
+  const { communityId, courseId, chapterId } = useParams();
+  const { t } = useTranslation();
+  const { data: chapter } = useSWR(['chapter', chapterId], () => api.chapter(chapterId));
+  if (!chapter) return <div className="p-4">{t('common.loading')}</div>;
+  const cc = colorFor(chapter.color);
+
+  return (
+    <div className="pb-6" data-testid="chapter-detail-mobile">
+      <div className="px-4 py-4 relative" style={{ background: cc.soft + '60' }}>
+        <Link to={`/academy/content/${communityId}/courses/${courseId}`} className="inline-flex items-center gap-1 text-sm font-medium text-[var(--ink)] mb-3"><ChevronLeft size={14}/> Back</Link>
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: cc.soft, color: cc.accent }}><BookOpen size={26}/></div>
+          <div>
+            <h1 className="text-xl font-bold">Chapter: {chapter.name}</h1>
+            <p className="text-xs text-[var(--ink-muted)] mt-1">{chapter.description}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 mt-3 text-xs">
+          <StatusPill status={chapter.status} dot/>
+          <span className="text-[var(--ink-muted)]">{chapter.lessons.length} lessons</span>
+          <span className="text-[var(--ink-muted)]">{chapter.test ? '1 Test' : 'No test'}</span>
+        </div>
+      </div>
+
+      <div className="px-4 mt-4 flex gap-2">
+        <Link to={`/academy/content/lesson/new?chapter=${chapterId}`} className="btn-primary flex-1 !rounded-xl"><Plus size={14}/> {t('chapter.addLesson')}</Link>
+        <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs bg-[var(--accent-teal-tint)] text-[var(--accent-teal)]"><Link2 size={14}/></button>
+      </div>
+
+      <FadeIn delay={0.1} className="px-4 mt-5">
+        <h3 className="font-bold mb-3 text-sm">{t('chapter.lessons')} ({chapter.lessons.length})</h3>
+        <div className="space-y-2">
+          {chapter.lessons.map((l, idx) => {
+            const Icon = TYPE_ICON[l.type] || FileText;
+            return (
+              <Link key={l.id} to={`/academy/content/lesson/${l.id}`} className="card-soft p-3 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] flex items-center justify-center font-bold text-xs shrink-0">{String(idx+1).padStart(2,'0')}</div>
+                <div className="w-9 h-9 rounded-full bg-[var(--brand-pink-tint)] text-[var(--brand-pink)] flex items-center justify-center shrink-0"><Icon size={14}/></div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-bold text-sm truncate">{l.name}</h4>
+                  <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)] mt-0.5">
+                    <span>{l.type}</span>
+                    {l.duration && <span>· {l.duration}</span>}
+                  </div>
+                </div>
+                <ArrowRight size={14} className="text-[var(--brand-pink)]"/>
+              </Link>
+            );
+          })}
+        </div>
+      </FadeIn>
+    </div>
+  );
+}
