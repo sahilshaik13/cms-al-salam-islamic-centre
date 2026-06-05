@@ -1,7 +1,9 @@
 import axios from 'axios';
 import { mockApi } from '@/lib/mockApi';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+// Injected at build time by vercel.json service-ref (→ /_/backend on Vercel).
+// Local dev: set REACT_APP_BACKEND_URL=http://localhost:8000 or REACT_APP_USE_MOCK=true
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || '';
 const USE_MOCK = process.env.REACT_APP_USE_MOCK === 'true' || !BACKEND_URL;
 
 export const API = BACKEND_URL ? `${BACKEND_URL}/api` : '/api';
@@ -10,6 +12,17 @@ export const http = axios.create({
   baseURL: API,
   timeout: 15000,
 });
+
+function withFallback(httpFn, mockFn, label) {
+  return async (...args) => {
+    try {
+      return await httpFn(...args);
+    } catch (err) {
+      console.warn(`[api] ${label} failed, using mock data:`, err?.message || err);
+      return mockFn(...args);
+    }
+  };
+}
 
 const httpApi = {
   communities: () => http.get('/communities').then((r) => r.data),
@@ -40,5 +53,9 @@ const httpApi = {
   media: () => http.get('/media').then((r) => r.data),
 };
 
-export const api = USE_MOCK ? mockApi : httpApi;
+const resilientHttpApi = Object.fromEntries(
+  Object.entries(httpApi).map(([key, fn]) => [key, withFallback(fn, mockApi[key], key)])
+);
+
+export const api = USE_MOCK ? mockApi : resilientHttpApi;
 export const isMockApi = USE_MOCK;

@@ -1,9 +1,10 @@
 import React from 'react';
+import { LOGIN_ASSETS } from '@/lib/assets';
 
 export function LoginLogo({ className = '' }) {
   return (
     <img
-      src={`${process.env.PUBLIC_URL}/logo-6.svg`}
+      src={LOGIN_ASSETS.logo}
       alt="Markaz Al Salam Academy"
       className={`h-auto w-full max-w-[320px] object-contain object-left ${className}`}
       decoding="async"

@@ -4,8 +4,9 @@ import { Calendar, Video, ArrowRight, BookPlus, UserPlus, ClipboardCheck, AlertT
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
 import { api } from '@/lib/api';
-import { AreaChart, Area, ResponsiveContainer, XAxis, PieChart, Pie, Cell } from 'recharts';
+import { AreaChart, Area, XAxis, PieChart, Pie, Cell } from 'recharts';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { ChartContainer } from '@/components/shared/ChartContainer';
 import { OVERVIEW_STAT_CONFIG, OverviewKpiCard } from '@/components/shared/OverviewStatConfig';
 
 export default function OverviewMobile() {
@@ -46,8 +47,7 @@ export default function OverviewMobile() {
 
       <FadeIn delay={0.2} className="overview-card p-5 mb-5">
         <h3 className="font-semibold text-sm mb-3">{t('overview.studentProgress')}</h3>
-        <div className="h-40">
-          <ResponsiveContainer width="100%" height="100%">
+        <ChartContainer height={160}>
             <AreaChart data={stats.progress_chart || []}>
               <defs>
                 <linearGradient id="pmob" x1="0" x2="0" y1="0" y2="1">
@@ -65,14 +65,13 @@ export default function OverviewMobile() {
                 dot={{ fill: '#e87c80', strokeWidth: 0, r: 3 }}
               />
             </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        </ChartContainer>
       </FadeIn>
 
       <FadeIn delay={0.28} className="overview-card p-5 mb-5">
         <h3 className="font-semibold text-sm mb-3">{t('overview.courseCompletion')}</h3>
-        <div className="relative h-40">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="relative">
+          <ChartContainer height={160}>
             <PieChart>
               <Pie
                 data={stats.completion_segments || []}
@@ -88,7 +87,7 @@ export default function OverviewMobile() {
                 ))}
               </Pie>
             </PieChart>
-          </ResponsiveContainer>
+          </ChartContainer>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span className="text-2xl font-bold">{stats.completion_pct}%</span>
             <span className="text-[11px] text-[var(--ink-muted)]">Completed</span>

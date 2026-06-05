@@ -14,7 +14,7 @@
       "approval_required": false,
       "invite_link": "https://markazalsalam.academy/join/newmuslims",
       "banner": "/img/community-green.jpg",
-      "illustration": "new-muslims.svg"
+      "illustration": "assets/communities/new-muslims.svg"
     },
     {
       "id": "c-hindi-urdu",
@@ -29,7 +29,7 @@
       "description": "Hindi/Urdu speaking community.",
       "approval_required": true,
       "invite_link": "https://markazalsalam.academy/join/hindi-urdu",
-      "illustration": "hindi-urdu.svg"
+      "illustration": "assets/communities/hindi-urdu.svg"
     },
     {
       "id": "c-women",
@@ -44,7 +44,7 @@
       "description": "Women only learning community.",
       "approval_required": true,
       "invite_link": "https://markazalsalam.academy/join/women",
-      "illustration": "women.svg"
+      "illustration": "assets/communities/women.svg"
     },
     {
       "id": "c-student-knowledge",
@@ -59,7 +59,7 @@
       "description": "Advanced students seeking deeper knowledge.",
       "approval_required": true,
       "invite_link": "https://markazalsalam.academy/join/sok",
-      "illustration": "stud-know.svg"
+      "illustration": "assets/communities/stud-know.svg"
     }
   ],
   "COURSES_SEED": [

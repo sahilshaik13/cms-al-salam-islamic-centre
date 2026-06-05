@@ -1,11 +1,4 @@
-const publicUrl = process.env.PUBLIC_URL;
-
-const COURSE_ILLUSTRATIONS = {
-  'co-seerah': 'Seerah of the Prophet.svg',
-  'co-aqeedah': 'Aqeedah Fundamentals.svg',
-  'co-duas': 'Daily Duas.svg',
-  'co-fiqh': 'Fiqh of Worship.svg',
-};
+import { COURSE_ILLUSTRATIONS, resolveIllustrationSrc } from '@/lib/assets';
 
 export function localizedCourseName(course, language = 'en') {
   if (language === 'ar' && course?.name_ar) return course.name_ar;
@@ -22,7 +15,9 @@ export function matchesCourseSearch(course, query) {
 }
 
 export function courseIllustrationSrc(course) {
-  const file = course?.illustration || (course?.id && COURSE_ILLUSTRATIONS[course.id]);
-  if (!file) return null;
-  return `${publicUrl}/${encodeURIComponent(file)}`;
+  return (
+    resolveIllustrationSrc(course?.illustration) ||
+    (course?.id && COURSE_ILLUSTRATIONS[course.id]) ||
+    null
+  );
 }

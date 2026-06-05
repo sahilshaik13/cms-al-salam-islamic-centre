@@ -7,11 +7,11 @@ import { LanguageToggle } from '@/components/shared/LanguageToggle';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { motion } from 'framer-motion';
 
-const publicUrl = process.env.PUBLIC_URL;
+import { APP_SELECTOR_ASSETS } from '@/lib/assets';
 
 const CARD_SHADOW = '0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01)';
 
-const Card = ({ active, icon: Icon, illustration, title, desc, cta, onClick, testid }) => (
+const Card = ({ active, icon: Icon, illustrationSrc, title, desc, cta, onClick, testid }) => (
   <div
     data-testid={testid}
     className={`group flex flex-col items-center text-center bg-white rounded-[1.5rem] p-6 relative overflow-hidden ${
@@ -25,7 +25,7 @@ const Card = ({ active, icon: Icon, illustration, title, desc, cta, onClick, tes
       }`}
     >
       <img
-        src={`${publicUrl}/${illustration}`}
+        src={illustrationSrc}
         alt=""
         className="h-full w-full max-w-[200px] object-contain object-bottom"
         decoding="async"
@@ -74,7 +74,7 @@ export default function AppSelectorPage() {
       lang={isAr ? 'ar' : 'en'}
       className="h-screen flex flex-col overflow-hidden bg-[#f7f9f9] text-[#1a1c18]"
       style={{
-        backgroundImage: `url(${publicUrl}/app-selector.svg)`,
+        backgroundImage: `url(${APP_SELECTOR_ASSETS.background})`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'bottom center',
         backgroundSize: '100% auto',
@@ -114,7 +114,7 @@ export default function AppSelectorPage() {
           <Card
             active
             icon={GraduationCap}
-            illustration="academy.svg"
+            illustrationSrc={APP_SELECTOR_ASSETS.academy}
             title={t('selector.academy.title')}
             desc={t('selector.academy.desc')}
             cta={t('selector.academy.cta')}
@@ -123,7 +123,7 @@ export default function AppSelectorPage() {
           />
           <Card
             icon={MonitorSmartphone}
-            illustration="website.svg"
+            illustrationSrc={APP_SELECTOR_ASSETS.website}
             title={t('selector.website.title')}
             desc={t('selector.website.desc')}
             cta={t('selector.website.cta')}
@@ -131,7 +131,7 @@ export default function AppSelectorPage() {
           />
           <Card
             icon={Smartphone}
-            illustration="mobile.svg"
+            illustrationSrc={APP_SELECTOR_ASSETS.mobile}
             title={t('selector.mobile.title')}
             desc={t('selector.mobile.desc')}
             cta={t('selector.mobile.cta')}

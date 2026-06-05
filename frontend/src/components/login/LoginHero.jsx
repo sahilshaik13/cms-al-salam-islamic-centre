@@ -1,4 +1,5 @@
 import React from 'react';
+import { LOGIN_ASSETS } from '@/lib/assets';
 
 export function LoginHero() {
   return (
@@ -7,7 +8,7 @@ export function LoginHero() {
       aria-hidden="true"
     >
       <img
-        src={`${process.env.PUBLIC_URL}/building.svg`}
+        src={LOGIN_ASSETS.building}
         alt=""
         className="h-[100%] w-auto max-w-none"
         decoding="async"

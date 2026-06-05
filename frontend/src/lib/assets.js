@@ -1,0 +1,85 @@
+const publicUrl = process.env.PUBLIC_URL || '';
+
+/** Resolve a path under /public (e.g. `assets/login/building.svg`). */
+export function assetUrl(path) {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${publicUrl}${normalized}`;
+}
+
+export const LOGIN_ASSETS = {
+  building: assetUrl('assets/login/building.svg'),
+  colourPalette: assetUrl('assets/login/colour-pallete.svg'),
+  logo: assetUrl('assets/login/logo-6.svg'),
+};
+
+export const APP_SELECTOR_ASSETS = {
+  background: assetUrl('assets/app-selector/background.svg'),
+  academy: assetUrl('assets/app-selector/academy.svg'),
+  website: assetUrl('assets/app-selector/website.svg'),
+  mobile: assetUrl('assets/app-selector/mobile.svg'),
+};
+
+export const BRAND_ASSETS = {
+  logoMas: assetUrl('assets/brand/logo-mas.svg'),
+};
+
+export const COMMUNITY_ILLUSTRATIONS = {
+  'c-new-muslims': assetUrl('assets/communities/new-muslims.svg'),
+  'c-hindi-urdu': assetUrl('assets/communities/hindi-urdu.svg'),
+  'c-women': assetUrl('assets/communities/women.svg'),
+  'c-student-knowledge': assetUrl('assets/communities/stud-know.svg'),
+};
+
+export const COMMUNITY_LOGOS = {
+  'c-new-muslims': assetUrl('assets/communities/logo-nm.svg'),
+  'c-hindi-urdu': assetUrl('assets/communities/logo-hindi.svg'),
+  'c-women': assetUrl('assets/communities/logo-women.svg'),
+  'c-student-knowledge': assetUrl('assets/communities/logo-student.svg'),
+};
+
+export const COURSE_ILLUSTRATIONS = {
+  'co-seerah': assetUrl('assets/courses/seerah-of-the-prophet.svg'),
+  'co-aqeedah': assetUrl('assets/courses/aqeedah-fundamentals.svg'),
+  'co-duas': assetUrl('assets/courses/daily-duas.svg'),
+  'co-fiqh': assetUrl('assets/courses/fiqh-of-worship.svg'),
+};
+
+export const OVERVIEW_CARD_BACKGROUNDS = {
+  green: assetUrl('assets/overview/card-g.svg'),
+  blue: assetUrl('assets/overview/card-b.svg'),
+  orange: assetUrl('assets/overview/card-o.svg'),
+};
+
+export const MEDIA_ASSETS = {
+  'm-1': assetUrl('assets/communities/new-muslims.svg'),
+  'm-2': assetUrl('assets/overview/card-g.svg'),
+  'm-3': assetUrl('assets/courses/fiqh-of-worship.svg'),
+  'm-4': assetUrl('assets/courses/fiqh-of-worship.svg'),
+  'm-5': assetUrl('assets/login/building.svg'),
+  'm-6': assetUrl('assets/courses/daily-duas.svg'),
+  'm-7': assetUrl('assets/courses/daily-duas.svg'),
+  'm-8': assetUrl('assets/overview/card-o.svg'),
+};
+
+/** Map legacy illustration filenames from API/seed data to organized asset URLs. */
+const LEGACY_ILLUSTRATION_PATHS = {
+  'new-muslims.svg': COMMUNITY_ILLUSTRATIONS['c-new-muslims'],
+  'hindi-urdu.svg': COMMUNITY_ILLUSTRATIONS['c-hindi-urdu'],
+  'women.svg': COMMUNITY_ILLUSTRATIONS['c-women'],
+  'stud-know.svg': COMMUNITY_ILLUSTRATIONS['c-student-knowledge'],
+  'Seerah of the Prophet.svg': COURSE_ILLUSTRATIONS['co-seerah'],
+  'Aqeedah Fundamentals.svg': COURSE_ILLUSTRATIONS['co-aqeedah'],
+  'Daily Duas.svg': COURSE_ILLUSTRATIONS['co-duas'],
+  'Fiqh of Worship.svg': COURSE_ILLUSTRATIONS['co-fiqh'],
+};
+
+export function resolveIllustrationSrc(illustration) {
+  if (!illustration) return null;
+  if (illustration.startsWith('http') || illustration.startsWith('/')) {
+    return illustration.startsWith('http') ? illustration : assetUrl(illustration);
+  }
+  if (LEGACY_ILLUSTRATION_PATHS[illustration]) {
+    return LEGACY_ILLUSTRATION_PATHS[illustration];
+  }
+  return assetUrl(illustration);
+}

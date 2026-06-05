@@ -16,9 +16,16 @@ import uuid
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+mongo_url = os.environ.get('MONGO_URL', '').strip()
+db_name = os.environ.get('DB_NAME', 'markaz_cms')
+client = None
+db = None
+
+if mongo_url:
+    client = AsyncIOMotorClient(mongo_url, serverSelectionTimeoutMS=5000)
+    db = client[db_name]
+else:
+    logging.warning('MONGO_URL not set — API will serve embedded seed data')
 
 app = FastAPI(title="Markaz Al Salam Academy API")
 api_router = APIRouter(prefix="/api")
@@ -43,7 +50,7 @@ COMMUNITIES_SEED = [
         "approval_required": False,
         "invite_link": "https://markazalsalam.academy/join/newmuslims",
         "banner": "/img/community-green.jpg",
-        "illustration": "new-muslims.svg",
+        "illustration": "assets/communities/new-muslims.svg",
     },
     {
         "id": "c-hindi-urdu",
@@ -58,7 +65,7 @@ COMMUNITIES_SEED = [
         "description": "Hindi/Urdu speaking community.",
         "approval_required": True,
         "invite_link": "https://markazalsalam.academy/join/hindi-urdu",
-        "illustration": "hindi-urdu.svg",
+        "illustration": "assets/communities/hindi-urdu.svg",
     },
     {
         "id": "c-women",
@@ -73,7 +80,7 @@ COMMUNITIES_SEED = [
         "description": "Women only learning community.",
         "approval_required": True,
         "invite_link": "https://markazalsalam.academy/join/women",
-        "illustration": "women.svg",
+        "illustration": "assets/communities/women.svg",
     },
     {
         "id": "c-student-knowledge",
@@ -88,7 +95,7 @@ COMMUNITIES_SEED = [
         "description": "Advanced students seeking deeper knowledge.",
         "approval_required": True,
         "invite_link": "https://markazalsalam.academy/join/sok",
-        "illustration": "stud-know.svg",
+        "illustration": "assets/communities/stud-know.svg",
     },
 ]
 
@@ -49657,6 +49664,14 @@ def _scrub(d: dict) -> dict:
 
 @app.on_event("startup")
 async def seed_db():
+    if db is None:
+        logger.warning("Skipping Mongo seed — no database connection")
+        return
+    try:
+        await client.admin.command("ping")
+    except Exception:
+        logger.exception("Mongo unavailable at startup — API will use embedded seed data")
+        return
     pairs = [
         ("communities", COMMUNITIES_SEED),
         ("courses", COURSES_SEED),
@@ -49683,6 +49698,65 @@ async def seed_db():
     logger.info("Seed complete")
 
 
+SEED_BY_COLLECTION = {
+    "communities": COMMUNITIES_SEED,
+    "courses": COURSES_SEED,
+    "chapters": CHAPTERS_SEED,
+    "lessons": LESSONS_SEED,
+    "students": STUDENTS_SEED,
+    "teachers": TEACHERS_SEED,
+    "invites": INVITES_SEED,
+    "live_classes": LIVE_CLASSES_SEED,
+    "tests": TESTS_SEED,
+    "submissions": SUBMISSIONS_SEED,
+    "media": MEDIA_SEED,
+}
+
+
+async def _mongo_ready() -> bool:
+    if db is None or client is None:
+        return False
+    try:
+        await client.admin.command("ping")
+        return True
+    except Exception:
+        return False
+
+
+async def _fetch_all(collection: str, limit: int = 500):
+    fallback = [dict(d) for d in SEED_BY_COLLECTION.get(collection, [])]
+    if not await _mongo_ready():
+        return fallback
+    try:
+        docs = await db[collection].find({}, {"_id": 0}).to_list(limit)
+        return docs if docs else fallback
+    except Exception:
+        logger.exception("Mongo read failed for %s, using seed data", collection)
+        return fallback
+
+
+async def _fetch_one(collection: str, query: dict):
+    fallback_docs = [dict(d) for d in SEED_BY_COLLECTION.get(collection, [])]
+    if not await _mongo_ready():
+        return next((d for d in fallback_docs if all(d.get(k) == v for k, v in query.items())), None)
+    try:
+        return await db[collection].find_one(query, {"_id": 0})
+    except Exception:
+        logger.exception("Mongo read failed for %s lookup %s, using seed data", collection, query)
+        return next((d for d in fallback_docs if all(d.get(k) == v for k, v in query.items())), None)
+
+
+async def _fetch_singleton(key: str, fallback: dict):
+    if not await _mongo_ready():
+        return fallback
+    try:
+        doc = await db.singletons.find_one({"key": key}, {"_id": 0})
+        return doc.get("data", fallback) if doc else fallback
+    except Exception:
+        logger.exception("Mongo singleton read failed for %s, using seed data", key)
+        return fallback
+
+
 # ====== Endpoints ======
 @api_router.get("/")
 async def root():
@@ -49691,73 +49765,80 @@ async def root():
 
 @api_router.get("/communities")
 async def list_communities():
-    docs = await db.communities.find({}, {"_id": 0}).to_list(100)
-    return docs
+    return await _fetch_all("communities")
 
 
 @api_router.get("/communities/{community_id}")
 async def get_community(community_id: str):
-    doc = await db.communities.find_one({"id": community_id}, {"_id": 0})
+    doc = await _fetch_one("communities", {"id": community_id})
     if not doc:
         raise HTTPException(404, "Community not found")
-    # attach courses + teachers
-    courses = await db.courses.find({"community_id": community_id}, {"_id": 0}).to_list(100)
+    courses = [c for c in await _fetch_all("courses", 200) if c.get("community_id") == community_id]
     teacher_ids = list({c.get("teacher_id") for c in courses if c.get("teacher_id")})
-    teachers = await db.teachers.find({"id": {"$in": teacher_ids}}, {"_id": 0}).to_list(100)
+    teachers = [t for t in await _fetch_all("teachers", 500) if t.get("id") in teacher_ids]
     return {**doc, "courses": courses, "teachers": teachers}
 
 
 @api_router.get("/courses")
 async def list_courses(community_id: Optional[str] = Query(None)):
-    q = {"community_id": community_id} if community_id else {}
-    docs = await db.courses.find(q, {"_id": 0}).to_list(200)
-    # enrich with teacher
+    docs = await _fetch_all("courses", 200)
+    if community_id:
+        docs = [d for d in docs if d.get("community_id") == community_id]
     for d in docs:
         if d.get("teacher_id"):
-            t = await db.teachers.find_one({"id": d["teacher_id"]}, {"_id": 0})
+            t = await _fetch_one("teachers", {"id": d["teacher_id"]})
             d["teacher"] = t
     return docs
 
 
 @api_router.get("/courses/{course_id}")
 async def get_course(course_id: str):
-    doc = await db.courses.find_one({"id": course_id}, {"_id": 0})
+    doc = await _fetch_one("courses", {"id": course_id})
     if not doc:
         raise HTTPException(404, "Course not found")
-    chapters = await db.chapters.find({"course_id": course_id}, {"_id": 0}).sort("order", 1).to_list(100)
+    chapters = sorted(
+        [c for c in await _fetch_all("chapters", 200) if c.get("course_id") == course_id],
+        key=lambda c: c.get("order", 0),
+    )
     if doc.get("teacher_id"):
-        t = await db.teachers.find_one({"id": doc["teacher_id"]}, {"_id": 0})
-        doc["teacher"] = t
+        doc["teacher"] = await _fetch_one("teachers", {"id": doc["teacher_id"]})
     return {**doc, "chapters": chapters}
 
 
 @api_router.get("/chapters")
 async def list_chapters(course_id: Optional[str] = Query(None)):
-    q = {"course_id": course_id} if course_id else {}
-    return await db.chapters.find(q, {"_id": 0}).sort("order", 1).to_list(200)
+    docs = await _fetch_all("chapters", 200)
+    if course_id:
+        docs = [d for d in docs if d.get("course_id") == course_id]
+    return sorted(docs, key=lambda d: d.get("order", 0))
 
 
 @api_router.get("/chapters/{chapter_id}")
 async def get_chapter(chapter_id: str):
-    doc = await db.chapters.find_one({"id": chapter_id}, {"_id": 0})
+    doc = await _fetch_one("chapters", {"id": chapter_id})
     if not doc:
         raise HTTPException(404, "Chapter not found")
-    lessons = await db.lessons.find({"chapter_id": chapter_id}, {"_id": 0}).sort("order", 1).to_list(100)
+    lessons = sorted(
+        [l for l in await _fetch_all("lessons", 200) if l.get("chapter_id") == chapter_id],
+        key=lambda l: l.get("order", 0),
+    )
     test = None
     if doc.get("test_id"):
-        test = await db.tests.find_one({"id": doc["test_id"]}, {"_id": 0})
+        test = await _fetch_one("tests", {"id": doc["test_id"]})
     return {**doc, "lessons": lessons, "test": test}
 
 
 @api_router.get("/lessons")
 async def list_lessons(chapter_id: Optional[str] = Query(None)):
-    q = {"chapter_id": chapter_id} if chapter_id else {}
-    return await db.lessons.find(q, {"_id": 0}).sort("order", 1).to_list(200)
+    docs = await _fetch_all("lessons", 200)
+    if chapter_id:
+        docs = [d for d in docs if d.get("chapter_id") == chapter_id]
+    return sorted(docs, key=lambda d: d.get("order", 0))
 
 
 @api_router.get("/lessons/{lesson_id}")
 async def get_lesson(lesson_id: str):
-    doc = await db.lessons.find_one({"id": lesson_id}, {"_id": 0})
+    doc = await _fetch_one("lessons", {"id": lesson_id})
     if not doc:
         raise HTTPException(404, "Lesson not found")
     return doc
@@ -49765,21 +49846,18 @@ async def get_lesson(lesson_id: str):
 
 @api_router.get("/students")
 async def list_students():
-    docs = await db.students.find({}, {"_id": 0}).to_list(500)
-    # enrich with community
+    docs = await _fetch_all("students", 500)
     for d in docs:
         if d.get("community_id"):
-            c = await db.communities.find_one({"id": d["community_id"]}, {"_id": 0})
-            d["community"] = c
+            d["community"] = await _fetch_one("communities", {"id": d["community_id"]})
         if d.get("course_id"):
-            c = await db.courses.find_one({"id": d["course_id"]}, {"_id": 0})
-            d["course"] = c
+            d["course"] = await _fetch_one("courses", {"id": d["course_id"]})
     return docs
 
 
 @api_router.get("/students/{student_id}")
 async def get_student(student_id: str):
-    doc = await db.students.find_one({"id": student_id}, {"_id": 0})
+    doc = await _fetch_one("students", {"id": student_id})
     if not doc:
         raise HTTPException(404, "Student not found")
     return doc
@@ -49787,12 +49865,12 @@ async def get_student(student_id: str):
 
 @api_router.get("/teachers")
 async def list_teachers():
-    return await db.teachers.find({}, {"_id": 0}).to_list(500)
+    return await _fetch_all("teachers", 500)
 
 
 @api_router.get("/teachers/{teacher_id}")
 async def get_teacher(teacher_id: str):
-    doc = await db.teachers.find_one({"id": teacher_id}, {"_id": 0})
+    doc = await _fetch_one("teachers", {"id": teacher_id})
     if not doc:
         raise HTTPException(404, "Teacher not found")
     return doc
@@ -49800,106 +49878,100 @@ async def get_teacher(teacher_id: str):
 
 @api_router.get("/invites")
 async def list_invites(type: Optional[str] = Query(None)):
-    q = {"type": type} if type else {}
-    docs = await db.invites.find(q, {"_id": 0}).to_list(200)
+    docs = await _fetch_all("invites", 200)
+    if type:
+        docs = [d for d in docs if d.get("type") == type]
     for d in docs:
         if d.get("community_id"):
-            c = await db.communities.find_one({"id": d["community_id"]}, {"_id": 0})
-            d["community"] = c
+            d["community"] = await _fetch_one("communities", {"id": d["community_id"]})
         if d.get("course_id"):
-            c = await db.courses.find_one({"id": d["course_id"]}, {"_id": 0})
-            d["course"] = c
+            d["course"] = await _fetch_one("courses", {"id": d["course_id"]})
     return docs
 
 
 @api_router.get("/live-classes")
 async def list_live_classes():
-    docs = await db.live_classes.find({}, {"_id": 0}).to_list(200)
+    docs = await _fetch_all("live_classes", 200)
     for d in docs:
         if d.get("teacher_id"):
-            t = await db.teachers.find_one({"id": d["teacher_id"]}, {"_id": 0})
-            d["teacher"] = t
+            d["teacher"] = await _fetch_one("teachers", {"id": d["teacher_id"]})
         if d.get("community_id"):
-            c = await db.communities.find_one({"id": d["community_id"]}, {"_id": 0})
-            d["community"] = c
+            d["community"] = await _fetch_one("communities", {"id": d["community_id"]})
         if d.get("course_id"):
-            c = await db.courses.find_one({"id": d["course_id"]}, {"_id": 0})
-            d["course"] = c
+            d["course"] = await _fetch_one("courses", {"id": d["course_id"]})
     return docs
 
 
 @api_router.get("/live-classes/{class_id}")
 async def get_live_class(class_id: str):
-    doc = await db.live_classes.find_one({"id": class_id}, {"_id": 0})
+    doc = await _fetch_one("live_classes", {"id": class_id})
     if not doc:
         raise HTTPException(404, "Class not found")
     if doc.get("teacher_id"):
-        doc["teacher"] = await db.teachers.find_one({"id": doc["teacher_id"]}, {"_id": 0})
+        doc["teacher"] = await _fetch_one("teachers", {"id": doc["teacher_id"]})
     if doc.get("community_id"):
-        doc["community"] = await db.communities.find_one({"id": doc["community_id"]}, {"_id": 0})
+        doc["community"] = await _fetch_one("communities", {"id": doc["community_id"]})
     if doc.get("course_id"):
-        doc["course"] = await db.courses.find_one({"id": doc["course_id"]}, {"_id": 0})
+        doc["course"] = await _fetch_one("courses", {"id": doc["course_id"]})
     if doc.get("chapter_id"):
-        doc["chapter"] = await db.chapters.find_one({"id": doc["chapter_id"]}, {"_id": 0})
+        doc["chapter"] = await _fetch_one("chapters", {"id": doc["chapter_id"]})
     return doc
 
 
 @api_router.get("/tests")
 async def list_tests():
-    return await db.tests.find({}, {"_id": 0}).to_list(200)
+    return await _fetch_all("tests", 200)
 
 
 @api_router.get("/tests/{test_id}")
 async def get_test(test_id: str):
-    doc = await db.tests.find_one({"id": test_id}, {"_id": 0})
+    doc = await _fetch_one("tests", {"id": test_id})
     if not doc:
         raise HTTPException(404, "Test not found")
-    qs = await db.singletons.find_one({"key": "test_questions"}, {"_id": 0})
-    questions = qs.get("data", {}).get(test_id, []) if qs else []
+    questions_data = await _fetch_singleton("test_questions", TEST_QUESTIONS)
+    questions = questions_data.get(test_id, [])
     return {**doc, "questions": questions}
 
 
 @api_router.get("/grading/pending")
 async def list_pending_grading():
-    docs = await db.submissions.find({}, {"_id": 0}).to_list(200)
+    docs = await _fetch_all("submissions", 200)
     for d in docs:
         if d.get("student_id"):
-            d["student"] = await db.students.find_one({"id": d["student_id"]}, {"_id": 0})
+            d["student"] = await _fetch_one("students", {"id": d["student_id"]})
         if d.get("test_id"):
-            d["test"] = await db.tests.find_one({"id": d["test_id"]}, {"_id": 0})
+            d["test"] = await _fetch_one("tests", {"id": d["test_id"]})
     return docs
 
 
 @api_router.get("/grading/{submission_id}")
 async def get_submission(submission_id: str):
-    doc = await db.submissions.find_one({"id": submission_id}, {"_id": 0})
+    doc = await _fetch_one("submissions", {"id": submission_id})
     if not doc:
         raise HTTPException(404, "Submission not found")
     if doc.get("student_id"):
-        doc["student"] = await db.students.find_one({"id": doc["student_id"]}, {"_id": 0})
+        doc["student"] = await _fetch_one("students", {"id": doc["student_id"]})
     if doc.get("test_id"):
-        test = await db.tests.find_one({"id": doc["test_id"]}, {"_id": 0})
-        qs = await db.singletons.find_one({"key": "test_questions"}, {"_id": 0})
-        questions = qs.get("data", {}).get(doc["test_id"], []) if qs else []
+        test = await _fetch_one("tests", {"id": doc["test_id"]})
+        questions_data = await _fetch_singleton("test_questions", TEST_QUESTIONS)
+        questions = questions_data.get(doc["test_id"], [])
         doc["test"] = {**test, "questions": questions} if test else None
     return doc
 
 
 @api_router.get("/overview/stats")
 async def overview_stats():
-    doc = await db.singletons.find_one({"key": "overview"}, {"_id": 0})
-    return doc.get("data", {}) if doc else {}
+    return await _fetch_singleton("overview", OVERVIEW_STATS)
 
 
 @api_router.get("/settings")
 async def get_settings():
-    doc = await db.singletons.find_one({"key": "settings"}, {"_id": 0})
-    return doc.get("data", {}) if doc else {}
+    return await _fetch_singleton("settings", SETTINGS_SEED)
 
 
 @api_router.get("/media")
 async def list_media():
-    return await db.media.find({}, {"_id": 0}).to_list(200)
+    return await _fetch_all("media")
 
 
 # Mount router
@@ -49916,4 +49988,6 @@ app.add_middleware(
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    client.close()
+    if client is not None:
+        client.close()
+

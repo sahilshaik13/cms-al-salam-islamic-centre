@@ -1,10 +1,11 @@
 import React from 'react';
+import { BRAND_ASSETS } from '@/lib/assets';
 
 /** Markaz Al Salam logo mark — colorful diamond bouquet from logo-6.svg.
  * For the marketing/login screens we use the full color asset.
  * For sidebars and small chrome we use a compact green icon stack. */
 export const MasFullLogo = ({ className = '', height = 48 }) => (
-  <img src="/logo-mas.svg" alt="Markaz Al Salam" height={height} className={className} style={{ height, width: 'auto' }} />
+  <img src={BRAND_ASSETS.logoMas} alt="Markaz Al Salam" height={height} className={className} style={{ height, width: 'auto' }} />
 );
 
 /** Compact monogram for sidebar — sage square with stylized "M" leaves icon. */

@@ -1,27 +1,16 @@
 import React from 'react';
 import { colorFor } from '@/lib/colors';
-
-const publicUrl = process.env.PUBLIC_URL;
+import {
+  COMMUNITY_ILLUSTRATIONS,
+  COMMUNITY_LOGOS,
+  resolveIllustrationSrc,
+} from '@/lib/assets';
 
 const ARTWORK_BACKGROUNDS = {
   'c-new-muslims': '#f1f5e8',
   'c-hindi-urdu': '#faf0f4',
   'c-women': '#eef6fb',
   'c-student-knowledge': '#fdf4ed',
-};
-
-const COMMUNITY_ILLUSTRATIONS = {
-  'c-new-muslims': 'new-muslims.svg',
-  'c-hindi-urdu': 'hindi-urdu.svg',
-  'c-women': 'women.svg',
-  'c-student-knowledge': 'stud-know.svg',
-};
-
-const COMMUNITY_LOGOS = {
-  'c-new-muslims': 'logo-nm.svg',
-  'c-hindi-urdu': 'logo-hindi.svg',
-  'c-women': 'logo-women.svg',
-  'c-student-knowledge': 'logo-student.svg',
 };
 
 const LOGO_SIZES = {
@@ -31,6 +20,14 @@ const LOGO_SIZES = {
   heroCompact: { box: 'h-24 w-24', logo: 'h-[72%] w-[72%]', absolute: false },
   detail: { box: 'h-24 w-24', logo: 'h-[72%] w-[72%]', absolute: false },
 };
+
+function communityIllustrationSrc(communityId, illustration) {
+  return (
+    resolveIllustrationSrc(illustration) ||
+    (communityId && COMMUNITY_ILLUSTRATIONS[communityId]) ||
+    null
+  );
+}
 
 export function CommunityLogoBadge({ communityId, accent, size = 'card', className = '' }) {
   const logo = COMMUNITY_LOGOS[communityId];
@@ -43,7 +40,7 @@ export function CommunityLogoBadge({ communityId, accent, size = 'card', classNa
     >
       {logo && (
         <img
-          src={`${publicUrl}/${logo}`}
+          src={logo}
           alt=""
           className={`object-contain pointer-events-none ${s.logo}`}
           decoding="async"
@@ -54,7 +51,7 @@ export function CommunityLogoBadge({ communityId, accent, size = 'card', classNa
 }
 
 export function CommunityDetailHero({ communityId, illustration, compact = false, children }) {
-  const src = illustration || (communityId && COMMUNITY_ILLUSTRATIONS[communityId]);
+  const src = communityIllustrationSrc(communityId, illustration);
   const background = ARTWORK_BACKGROUNDS[communityId] || '#f1f5e8';
 
   return (
@@ -64,7 +61,7 @@ export function CommunityDetailHero({ communityId, illustration, compact = false
     >
       {src && (
         <img
-          src={`${publicUrl}/${src}`}
+          src={src}
           alt=""
           className="community-detail-hero__illustration"
           decoding="async"
@@ -90,7 +87,7 @@ export function CommunityArtwork({
   showBadge = true,
 }) {
   const c = colorFor(color);
-  const src = illustration || (communityId && COMMUNITY_ILLUSTRATIONS[communityId]);
+  const src = communityIllustrationSrc(communityId, illustration);
   const background = ARTWORK_BACKGROUNDS[communityId] || `${c.soft}99`;
 
   const height = compact ? 'h-24' : 'h-40';
@@ -106,7 +103,7 @@ export function CommunityArtwork({
     >
       {src && (
         <img
-          src={`${publicUrl}/${src}`}
+          src={src}
           alt=""
           className="community-artwork__illustration"
           decoding="async"

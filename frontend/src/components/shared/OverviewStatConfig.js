@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Users, BookOpen, ClipboardList, Video, ArrowRight } from 'lucide-react';
-
-const publicUrl = process.env.PUBLIC_URL;
+import { OVERVIEW_CARD_BACKGROUNDS } from '@/lib/assets';
 
 /** Solid tints — inline styles so they are not dropped by Tailwind purge */
 const CARD_TINT_STYLES = {
@@ -16,7 +15,7 @@ export const OVERVIEW_STAT_CONFIG = [
   {
     key: 'totalStudents',
     icon: Users,
-    cardBg: `${publicUrl}/card-g.svg`,
+    cardBg: OVERVIEW_CARD_BACKGROUNDS.green,
     cardTint: 'green',
     iconBg: 'bg-[var(--brand-sage-tint)]',
     iconBorder: 'border-[var(--brand-sage-soft)]/70',
@@ -26,7 +25,7 @@ export const OVERVIEW_STAT_CONFIG = [
   {
     key: 'activeCourses',
     icon: BookOpen,
-    cardBg: `${publicUrl}/card-b.svg`,
+    cardBg: OVERVIEW_CARD_BACKGROUNDS.blue,
     cardTint: 'cyan',
     iconBg: 'bg-[var(--accent-blue-tint)]',
     iconBorder: 'border-[var(--accent-blue-soft)]/70',
@@ -46,7 +45,7 @@ export const OVERVIEW_STAT_CONFIG = [
   {
     key: 'upcomingClasses',
     icon: Video,
-    cardBg: `${publicUrl}/card-o.svg`,
+    cardBg: OVERVIEW_CARD_BACKGROUNDS.orange,
     cardTint: 'orange',
     iconBg: 'bg-[var(--accent-orange-tint)]',
     iconBorder: 'border-[var(--accent-orange-soft)]/70',

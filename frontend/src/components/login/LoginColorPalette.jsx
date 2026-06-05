@@ -1,4 +1,5 @@
 import React from 'react';
+import { LOGIN_ASSETS } from '@/lib/assets';
 
 export function LoginColorPalette() {
   return (
@@ -7,7 +8,7 @@ export function LoginColorPalette() {
       aria-hidden="true"
     >
       <img
-        src={`${process.env.PUBLIC_URL}/colour-pallete.svg`}
+        src={LOGIN_ASSETS.colourPalette}
         alt=""
         className="h-full w-full object-cover object-left"
         decoding="async"

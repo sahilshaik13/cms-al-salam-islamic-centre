@@ -17,8 +17,9 @@ import {
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
 import { api } from '@/lib/api';
-import { ResponsiveContainer, XAxis, YAxis, Tooltip, Area, AreaChart, PieChart, Pie, Cell } from 'recharts';
+import { XAxis, YAxis, Tooltip, Area, AreaChart, PieChart, Pie, Cell } from 'recharts';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { ChartContainer } from '@/components/shared/ChartContainer';
 import { OVERVIEW_STAT_CONFIG, OverviewKpiCard } from '@/components/shared/OverviewStatConfig';
 
 const ACTIVITY_STYLES = {
@@ -96,8 +97,7 @@ export default function OverviewDesktop() {
               This Week <ChevronDown size={10} />
             </button>
           </div>
-          <div className="h-[250px] flex-1">
-            <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer height={250}>
               <AreaChart data={stats.progress_chart || []}>
                 <defs>
                   <linearGradient id="prog" x1="0" x2="0" y1="0" y2="1">
@@ -118,14 +118,13 @@ export default function OverviewDesktop() {
                   activeDot={{ r: 5, fill: '#e87c80' }}
                 />
               </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          </ChartContainer>
         </FadeIn>
 
         <FadeIn delay={0.32} className="overview-card p-6 xl:col-span-3 flex flex-col">
           <h3 className="font-semibold text-[var(--ink)] mb-6">{t('overview.courseCompletion')}</h3>
-          <div className="relative flex-1 min-h-[250px]">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="relative">
+            <ChartContainer height={250}>
               <PieChart>
                 <Pie
                   data={stats.completion_segments || []}
@@ -141,7 +140,7 @@ export default function OverviewDesktop() {
                   ))}
                 </Pie>
               </PieChart>
-            </ResponsiveContainer>
+            </ChartContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span className="text-3xl font-bold text-[var(--ink)]">{stats.completion_pct}%</span>
               <span className="text-xs text-[var(--ink-muted)] font-medium">Completed</span>

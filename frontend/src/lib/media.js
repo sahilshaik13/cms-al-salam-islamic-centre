@@ -1,20 +1,11 @@
-const publicUrl = process.env.PUBLIC_URL;
-
-const MEDIA_ASSETS = {
-  'm-1': 'new-muslims.svg',
-  'm-2': 'card-g.svg',
-  'm-3': 'Fiqh of Worship.svg',
-  'm-4': 'Fiqh of Worship.svg',
-  'm-5': 'building.svg',
-  'm-6': 'Daily Duas.svg',
-  'm-7': 'Daily Duas.svg',
-  'm-8': 'card-o.svg',
-};
+import { MEDIA_ASSETS, resolveIllustrationSrc } from '@/lib/assets';
 
 export function mediaAssetSrc(item) {
-  const file = item?.asset || (item?.id && MEDIA_ASSETS[item.id]);
-  if (!file) return null;
-  return `${publicUrl}/${encodeURIComponent(file)}`;
+  return (
+    resolveIllustrationSrc(item?.asset) ||
+    (item?.id && MEDIA_ASSETS[item.id]) ||
+    null
+  );
 }
 
 export function pdfPreviewLabel(name) {
