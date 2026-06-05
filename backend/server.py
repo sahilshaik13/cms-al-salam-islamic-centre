@@ -1,5 +1,5 @@
 """Markaz Al Salam Academy CMS — Backend API
-Mock data service backed by MongoDB seeded on startup.
+Serves embedded seed/mock data. MongoDB is optional (set MONGO_URL to persist data).
 """
 from fastapi import FastAPI, APIRouter, HTTPException, Query
 from dotenv import load_dotenv

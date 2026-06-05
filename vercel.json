@@ -4,13 +4,7 @@
       "root": "frontend",
       "entrypoint": ".",
       "framework": "create-react-app",
-      "routePrefix": "/",
-      "env": {
-        "REACT_APP_BACKEND_URL": {
-          "type": "service-ref",
-          "service": "backend"
-        }
-      }
+      "routePrefix": "/"
     },
     "backend": {
       "root": "backend",

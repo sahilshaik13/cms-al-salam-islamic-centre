@@ -1,10 +1,12 @@
 import axios from 'axios';
 import { mockApi } from '@/lib/mockApi';
 
-// Injected at build time by vercel.json service-ref (→ /_/backend on Vercel).
-// Local dev: set REACT_APP_BACKEND_URL=http://localhost:8000 or REACT_APP_USE_MOCK=true
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || '';
-const USE_MOCK = process.env.REACT_APP_USE_MOCK === 'true' || !BACKEND_URL;
+// Production (Vercel): calls FastAPI at /_/backend/api — no database, seed data only.
+// Local dev: mock by default; set REACT_APP_BACKEND_URL=http://localhost:8000 to use backend.
+const BACKEND_URL =
+  process.env.REACT_APP_BACKEND_URL ||
+  (process.env.NODE_ENV === 'production' ? '/_/backend' : '');
+const USE_MOCK = !BACKEND_URL;
 
 export const API = BACKEND_URL ? `${BACKEND_URL}/api` : '/api';
 
