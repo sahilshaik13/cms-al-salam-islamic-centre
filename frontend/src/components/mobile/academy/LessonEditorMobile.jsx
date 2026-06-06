@@ -3,13 +3,20 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Save, Send, Play, Link as LinkIcon, UploadCloud, ChevronLeft } from 'lucide-react';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { localizedName } from '@/lib/content';
 import { useLessonEditor } from '@/hooks/useLessonEditor';
 
 export default function LessonEditorMobile() {
   const { lessonId } = useParams();
-  const { t } = useTranslation();
-  const { form, patchForm, saveDraft, publish, saving, feedback, isLoading, error } =
+  const { t, i18n } = useTranslation();
+  const { context, form, patchForm, saveDraft, publish, saving, feedback, isLoading, error, isDirty } =
     useLessonEditor(lessonId);
+
+  const course = context?.course;
+  const chapter = context?.chapter;
+  const chapterLink = chapter
+    ? `/academy/communities/${course?.community_id}/courses/${course?.id}/chapters/${chapter.id}`
+    : '/academy/communities';
 
   const feedbackText =
     feedback?.action === 'publish'
@@ -32,13 +39,17 @@ export default function LessonEditorMobile() {
     <div className="pb-6" data-testid="lesson-editor-mobile">
       <div className="px-4 py-4 bg-[var(--surface-container-low)]">
         <Link
-          to="/academy/communities"
+          to={chapterLink}
           className="inline-flex items-center gap-1 text-sm text-[var(--brand-pink)] mb-2"
         >
           <ChevronLeft size={14} /> {t('common.back')}
         </Link>
         <h1 className="text-xl font-bold">{t('lesson.editTitle')}</h1>
-        <p className="text-xs text-[var(--ink-muted)]">{t('lesson.subtitle')}</p>
+        <p className="text-xs text-[var(--ink-muted)]">
+          {context?.lesson
+            ? localizedName(context.lesson, i18n.language)
+            : t('lesson.editSubtitle')}
+        </p>
         {feedbackText && (
           <p className="text-xs text-[var(--brand-sage)] mt-2 font-medium">{feedbackText}</p>
         )}
@@ -96,7 +107,7 @@ export default function LessonEditorMobile() {
         <button
           type="button"
           className="btn-outline-soft flex-1 !py-3"
-          disabled={saving || isLoading || !form.name.trim()}
+          disabled={saving || isLoading || !form.name.trim() || !isDirty}
           onClick={saveDraft}
         >
           <Save size={14} /> {t('common.saveDraft')}
@@ -104,7 +115,7 @@ export default function LessonEditorMobile() {
         <button
           type="button"
           className="btn-wine flex-1 !py-3"
-          disabled={saving || isLoading || !form.name.trim()}
+          disabled={saving || isLoading || !form.name.trim() || !isDirty}
           onClick={publish}
         >
           <Send size={14} /> {t('common.publish')}

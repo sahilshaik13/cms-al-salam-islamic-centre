@@ -24,7 +24,12 @@ export default function CourseListMobile() {
           <h1 className="text-lg font-bold">{t('courses.title')}</h1>
           <p className="text-xs text-[var(--ink-muted)]">{t('courses.subtitleIn', { name: community ? localizedCommunityName(community, i18n.language) : '' })}</p>
         </div>
-        <button className="btn-primary !p-2"><Plus size={16}/></button>
+        <Link
+          to={`/academy/communities/${communityId}/courses/new/builder`}
+          className="btn-primary !p-2"
+        >
+          <Plus size={16} />
+        </Link>
       </div>
       <div className="space-y-3">
         {courses.map((c, i) => {

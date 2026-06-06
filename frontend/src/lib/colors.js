@@ -1,7 +1,7 @@
 // Mock helpers used in UI for demo-only structures not stored in MongoDB
 export const COMMUNITY_COLORS = {
   green:  { bg: 'bg-[var(--brand-sage-soft)]', text: 'text-[var(--brand-sage)]', tint: 'bg-[var(--brand-sage-tint)]', accent: '#54643B', soft: '#DAECB8' },
-  pink:   { bg: 'bg-[var(--brand-pink-soft)]', text: 'text-[var(--brand-pink)]', tint: 'bg-[var(--brand-pink-tint)]', accent: '#E63B6A', soft: '#FAD8DF' },
+  pink:   { bg: 'bg-[var(--brand-pink-soft)]', text: 'text-[var(--brand-pink)]', tint: 'bg-[var(--brand-pink-tint)]', accent: '#E63B6A', soft: '#E8A8B8' },
   blue:   { bg: 'bg-[var(--accent-blue-soft)]', text: 'text-[var(--accent-blue)]', tint: 'bg-[var(--accent-blue-tint)]', accent: '#2D8FCB', soft: '#DCEEF8' },
   orange: { bg: 'bg-[var(--accent-orange-soft)]', text: 'text-[var(--accent-orange)]', tint: 'bg-[var(--accent-orange-tint)]', accent: '#E08A4C', soft: '#F8DAC0' },
   teal:   { bg: 'bg-[var(--accent-teal-soft)]', text: 'text-[var(--accent-teal)]', tint: 'bg-[var(--accent-teal-tint)]', accent: '#009688', soft: '#C9ECE8' },
@@ -20,6 +20,7 @@ export const STATUS_PILL = {
   Live:        'pill-success',
   Completed:   'pill-purple',
   Expired:     'pill-error',
+  'Expiring Soon': 'pill-warn',
   Attached:    'pill-success',
   'Not Attached': 'pill-error',
   Passed:      'pill-success',

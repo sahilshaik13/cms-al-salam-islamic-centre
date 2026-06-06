@@ -36993,7 +36993,8 @@
         "options": [
           {
             "id": "a",
-            "text": "Build practical Islamic knowledge"
+            "text": "Build practical Islamic knowledge",
+            "correct": true
           },
           {
             "id": "b",

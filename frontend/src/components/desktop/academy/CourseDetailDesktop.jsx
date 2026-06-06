@@ -16,7 +16,14 @@ export default function CourseDetailDesktop() {
   const { communityId, courseId } = useParams();
   const { t, i18n } = useTranslation();
   const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
-  const { data: course } = useSWR(['course', courseId], () => api.course(courseId));
+  const { data: course, error: courseError } = useSWR(['course', courseId], () => api.course(courseId));
+  if (courseError) {
+    return (
+      <div className="p-8">
+        <p className="text-[var(--brand-pink)]">{courseError.message || t('common.noResults')}</p>
+      </div>
+    );
+  }
   if (!course) return <div className="p-8">{t('common.loading')}</div>;
   const cc = colorFor(course.color);
   const courseName = localizedCourseName(course, i18n.language);
@@ -59,8 +66,21 @@ export default function CourseDetailDesktop() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-2">
               <h2 className={`min-w-0 text-2xl font-bold break-words ${i18n.language === 'ar' ? '' : 'tracking-[0.15em] uppercase'}`}>{courseName}</h2>
               <div className="flex gap-2 shrink-0 flex-wrap">
-                <button className="btn-outline-soft !py-2 !px-4 !text-xs"><Edit size={11}/> {t('course.editCourse')}</button>
-                <button className="btn-outline-soft !py-2 !px-4 !text-xs"><Eye size={11}/> {t('course.previewCard')}</button>
+                <Link
+                  to={`/academy/communities/${communityId}/courses/${courseId}/edit`}
+                  className="btn-outline-soft !py-2 !px-4 !text-xs"
+                >
+                  <Edit size={11} /> {t('common.edit')}
+                </Link>
+                <Link
+                  to={`/academy/communities/${communityId}/courses/${courseId}/builder`}
+                  className="btn-primary !py-2 !px-4 !text-xs"
+                >
+                  {t('course.openBuilder')}
+                </Link>
+                <button type="button" className="btn-outline-soft !py-2 !px-4 !text-xs">
+                  <Eye size={11} /> {t('course.previewCard')}
+                </button>
               </div>
             </div>
             <p className="text-[var(--ink-muted)] text-sm mb-6">{course.description}</p>
@@ -104,7 +124,12 @@ export default function CourseDetailDesktop() {
       <FadeIn delay={0.15} className="mt-8">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold">{t('course.chaptersIn')} ({course.chapters.length})</h3>
-          <Link to={`/academy/communities/${communityId}/courses/${courseId}/chapters`} className="btn-primary"><Plus size={14}/> {t('course.addChapter')}</Link>
+          <Link
+            to={`/academy/communities/${communityId}/courses/${courseId}/chapters/new/builder`}
+            className="btn-primary"
+          >
+            <Plus size={14} /> {t('course.addChapter')}
+          </Link>
         </div>
         <div className="space-y-4">
           {course.chapters.map((ch, idx) => {
@@ -125,7 +150,12 @@ export default function CourseDetailDesktop() {
                   <span className="flex items-center"><ClipboardList size={13} className="mr-1.5 text-[var(--brand-sage)]"/> {ch.test_attached ? `1 ${t('chapter.test')}` : t('chapter.noTest')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="btn-outline-soft !py-1.5 !px-3 !text-xs"><Edit size={11}/> {t('common.edit')}</button>
+                  <Link
+                    to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}/edit`}
+                    className="btn-outline-soft !py-1.5 !px-3 !text-xs"
+                  >
+                    <Edit size={11} /> {t('common.edit')}
+                  </Link>
                   <Link to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}`} className="btn-primary !py-1.5 !px-3 !text-xs">{t('common.open')} <ArrowRight size={12}/></Link>
                   <button className="w-9 h-9 border border-[var(--outline)] rounded-lg text-[var(--ink-soft)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink-tint)] flex items-center justify-center"><Trash2 size={13}/></button>
                 </div>

@@ -18,10 +18,11 @@ i18n
     },
   });
 
-export const setLanguage = (lang) => {
+export const setLanguage = (lang, direction) => {
   i18n.changeLanguage(lang);
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const resolvedDir = direction || (lang === 'ar' ? 'rtl' : 'ltr');
+  document.documentElement.dir = resolvedDir;
 };
 
 // initialise direction on load

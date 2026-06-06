@@ -21,7 +21,7 @@ export const PageTransition = ({ children }) => {
   const location = useLocation();
   const navigationType = useNavigationType();
   const { dir } = useLang();
-  const layoutDir = location.pathname.startsWith('/academy') ? 'ltr' : dir;
+  const layoutDir = dir;
 
   const prevPathRef = useRef(location.pathname);
   const directionRef = useRef(1);

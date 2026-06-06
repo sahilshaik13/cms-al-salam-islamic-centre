@@ -10,21 +10,53 @@ import {
   GripVertical,
   Circle,
   CheckCircle2,
+  Link as LinkIcon,
+  Users,
+  BookOpen,
+  FileText,
+  Play,
+  ClipboardList,
 } from 'lucide-react';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { StatusPill } from '@/components/shared/Pills';
 import { useViewport } from '@/contexts/ViewportContext';
 import { useTestBuilder } from '@/hooks/useTestBuilder';
+import { localizedCommunityName } from '@/lib/community';
+import { localizedCourseName } from '@/lib/course';
 import { localizedName } from '@/lib/content';
 
 const QUESTION_TYPES = ['Multiple Choice', 'Short Answer', 'Long Answer', 'Matching', 'True / False'];
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
+
+function SectionHeader({ icon: Icon, title, color }) {
+  return (
+    <div className="flex items-center gap-3 mb-4">
+      <div
+        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+        style={{ background: `${color}18`, color }}
+      >
+        <Icon size={18} />
+      </div>
+      <h3 className="font-bold text-base">{title}</h3>
+    </div>
+  );
+}
 
 export default function TestBuilderPage() {
   const { testId } = useParams();
   const { t, i18n } = useTranslation();
   const { isMobile } = useViewport();
   const {
-    context,
+    communities,
+    courses,
+    chapters,
+    lessons,
+    attachment,
+    patchAttachment,
+    selectedCommunity,
+    selectedCourse,
+    selectedChapter,
+    selectedLesson,
     title,
     setTitle,
     desc,
@@ -41,11 +73,8 @@ export default function TestBuilderPage() {
     feedback,
     isLoading,
     error,
+    isDirty,
   } = useTestBuilder(testId);
-
-  const attachLabel = context?.chapter?.name
-    ? `${t('builder.attachTo')}: ${localizedName(context.chapter, i18n.language)}`
-    : context?.test?.attach_target || t('builder.attachTo');
 
   const feedbackText =
     feedback?.action === 'publish'
@@ -79,7 +108,7 @@ export default function TestBuilderPage() {
           <button
             type="button"
             className="btn-outline-soft !text-xs"
-            disabled={saving || isLoading || !title.trim()}
+            disabled={saving || isLoading || !title.trim() || !isDirty}
             onClick={saveDraft}
           >
             <Save size={12} /> {!isMobile && t('common.saveDraft')}
@@ -87,7 +116,7 @@ export default function TestBuilderPage() {
           <button
             type="button"
             className="btn-wine !text-xs"
-            disabled={saving || isLoading || !title.trim()}
+            disabled={saving || isLoading || !title.trim() || !isDirty}
             onClick={publish}
           >
             <Send size={12} /> {!isMobile && t('common.publish')}
@@ -115,6 +144,81 @@ export default function TestBuilderPage() {
               className="input-field resize-none h-20"
               disabled={isLoading}
             />
+          </div>
+
+          <div className="card-soft p-5">
+            <SectionHeader
+              icon={LinkIcon}
+              title={t('builder.attachment')}
+              color="var(--brand-pink)"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">{t('live.community')}</label>
+                <select
+                  className="input-field text-sm"
+                  value={attachment.community_id}
+                  onChange={(e) => patchAttachment({ community_id: e.target.value })}
+                  disabled={isLoading}
+                >
+                  <option value="">{t('live.selectCommunity')}</option>
+                  {communities.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {localizedCommunityName(c, i18n.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t('live.course')}</label>
+                <select
+                  className="input-field text-sm"
+                  value={attachment.course_id}
+                  onChange={(e) => patchAttachment({ course_id: e.target.value })}
+                  disabled={isLoading || !attachment.community_id}
+                >
+                  <option value="">{t('live.selectCourse')}</option>
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {localizedCourseName(c, i18n.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t('live.chapter')}</label>
+                <select
+                  className="input-field text-sm"
+                  value={attachment.chapter_id}
+                  onChange={(e) => patchAttachment({ chapter_id: e.target.value })}
+                  disabled={isLoading || !attachment.course_id}
+                >
+                  <option value="">{t('live.chapterOptional')}</option>
+                  {chapters.map((ch) => (
+                    <option key={ch.id} value={ch.id}>
+                      {localizedName(ch, i18n.language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t('builder.lesson')}</label>
+                <select
+                  className="input-field text-sm"
+                  value={attachment.lesson_id}
+                  onChange={(e) => patchAttachment({ lesson_id: e.target.value })}
+                  disabled={isLoading || !attachment.chapter_id}
+                >
+                  <option value="">{t('builder.lessonOptional')}</option>
+                  {lessons.map((lesson, idx) => (
+                    <option key={lesson.id} value={lesson.id}>
+                      {localizedName(lesson, i18n.language)} ({t('builder.lesson')} {idx + 1})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <p className="sm:col-span-2 text-xs text-[var(--ink-muted)]">{t('builder.attachmentHint')}</p>
+            </div>
           </div>
 
           {questions.map((q, i) => (
@@ -250,6 +354,32 @@ export default function TestBuilderPage() {
         </FadeIn>
 
         <FadeIn delay={0.15} className="space-y-5">
+          <div className="card-soft overflow-hidden sticky top-6">
+            <div className="h-32 bg-gradient-to-br from-[var(--brand-pink-tint)] to-[var(--accent-blue-tint)] flex items-center justify-center">
+              <ClipboardList size={36} className="text-[var(--brand-pink)] opacity-60" />
+            </div>
+            <div className="p-5 space-y-4">
+              <div>
+                <h3 className="font-bold text-lg">{title || t('builder.testTitle')}</h3>
+                <StatusPill status={settings.status} className="mt-2 !text-[10px]" />
+              </div>
+              <div className="space-y-2.5 text-sm">
+                {[
+                  [Users, selectedCommunity ? `${t('live.community')}: ${localizedCommunityName(selectedCommunity, i18n.language)}` : '—'],
+                  [BookOpen, selectedCourse ? `${t('live.course')}: ${localizedCourseName(selectedCourse, i18n.language)}` : '—'],
+                  [FileText, selectedChapter ? `${t('live.chapter')}: ${localizedName(selectedChapter, i18n.language)}` : '—'],
+                  [Play, selectedLesson ? `${t('builder.lesson')}: ${localizedName(selectedLesson, i18n.language)}` : '—'],
+                  [ClipboardList, t('builder.questionsCount', { count: questions.length })],
+                ].map(([Icon, text], idx) => (
+                  <div key={idx} className="flex items-center gap-2.5 text-[var(--ink-muted)]">
+                    <Icon size={14} className="shrink-0 text-[var(--ink-soft)]" />
+                    <span>{text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="card-soft p-5">
             <h3 className="font-bold mb-4">{t('builder.settings')}</h3>
             <div className="space-y-4 text-sm">
@@ -262,12 +392,6 @@ export default function TestBuilderPage() {
                 >
                   <option value="Auto-graded">{t('tests.autoGraded')}</option>
                   <option value="Manual">{t('tests.manualGraded')}</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">{t('builder.attachTo')}</label>
-                <select className="input-field text-sm" disabled value={context?.chapter?.id || ''}>
-                  <option>{attachLabel}</option>
                 </select>
               </div>
               <div>

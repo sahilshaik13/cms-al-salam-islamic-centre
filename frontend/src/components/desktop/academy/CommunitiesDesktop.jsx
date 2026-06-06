@@ -26,7 +26,9 @@ export default function CommunitiesDesktop() {
           </h1>
           <p className="text-left text-[var(--ink-muted)]">{t('communities.subtitle')}</p>
         </div>
-        <button className="btn-primary" data-testid="add-community-btn"><Plus size={16}/> {t('communities.add')}</button>
+        <Link to="/academy/communities/new/builder" className="btn-primary" data-testid="add-community-btn">
+          <Plus size={16} /> {t('communities.add')}
+        </Link>
       </div>
 
       <div className="flex flex-col md:flex-row gap-4 mb-8">
@@ -75,9 +77,9 @@ export default function CommunitiesDesktop() {
                     </span>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <button type="button" className="btn-outline-soft !py-2 !px-3 !text-xs">
-                      <Edit size={12}/> {t('common.edit')}
-                    </button>
+                    <Link to={`/academy/communities/${c.id}/edit`} className="btn-outline-soft !py-2 !px-3 !text-xs">
+                      <Edit size={12} /> {t('common.edit')}
+                    </Link>
                     <Link to={`/academy/communities/${c.id}`} className="btn-primary !py-2 !px-4 !text-xs" data-testid={`open-${c.id}`}>
                       {t('common.open')} <ArrowRight size={14}/>
                     </Link>

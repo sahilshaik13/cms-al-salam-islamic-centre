@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLang } from '@/contexts/LangContext';
 import { PageTransition } from '@/components/shared/PageTransition';
 
 const NAV = [
@@ -21,13 +22,14 @@ export const DesktopShell = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const { dir } = useLang();
   const isAr = i18n.language === 'ar';
 
   const isActive = (item) => (item.exact ? location.pathname === item.to : location.pathname.startsWith(item.to));
 
   return (
     <div
-      dir="ltr"
+      dir={dir}
       lang={isAr ? 'ar' : 'en'}
       className="flex h-screen overflow-hidden bg-[var(--surface)]"
       data-testid="desktop-shell"
@@ -73,7 +75,7 @@ export const DesktopShell = () => {
       </aside>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f4f5f3]">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[var(--surface)]">
         <header className="h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white flex items-center justify-end px-8 gap-4">
           <LanguageToggle compact />
           <button

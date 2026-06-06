@@ -49757,7 +49757,46 @@ async def _fetch_singleton(key: str, fallback: dict):
         return fallback
 
 
+async def _save_singleton(key: str, data: dict):
+    if not await _mongo_ready():
+        return data
+    try:
+        await db.singletons.update_one(
+            {"key": key},
+            {"$set": {"key": key, "data": data}},
+            upsert=True,
+        )
+    except Exception:
+        logger.exception("Mongo singleton save failed for %s", key)
+    return data
+
+
 # ====== Endpoints ======
+class TranslateBody(BaseModel):
+    texts: List[str]
+
+
+@api_router.post("/translate")
+async def translate_texts(body: TranslateBody):
+    try:
+        from deep_translator import GoogleTranslator
+    except ImportError:
+        raise HTTPException(503, "Translation service unavailable")
+    translator = GoogleTranslator(source="en", target="ar")
+    results = []
+    for text in body.texts:
+        stripped = (text or "").strip()
+        if not stripped:
+            results.append("")
+            continue
+        try:
+            results.append(translator.translate(stripped))
+        except Exception as exc:
+            logger.warning("Translation failed for snippet: %s", exc)
+            results.append("")
+    return {"translations": results}
+
+
 @api_router.get("/")
 async def root():
     return {"message": "Markaz Al Salam Academy API"}
@@ -49967,6 +50006,37 @@ async def overview_stats():
 @api_router.get("/settings")
 async def get_settings():
     return await _fetch_singleton("settings", SETTINGS_SEED)
+
+
+class SettingsBody(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    academy_defaults: dict | None = None
+    language: dict | None = None
+    roles: dict | None = None
+    last_saved: str | None = None
+
+
+@api_router.post("/settings")
+async def save_settings(body: SettingsBody):
+    current = await _fetch_singleton("settings", SETTINGS_SEED)
+    payload = body.model_dump(exclude_none=True)
+    merged = {
+        **current,
+        **{k: v for k, v in payload.items() if k not in ("academy_defaults", "language", "roles")},
+        "academy_defaults": {
+            **(current.get("academy_defaults") or {}),
+            **(payload.get("academy_defaults") or {}),
+        },
+        "language": {
+            **(current.get("language") or {}),
+            **(payload.get("language") or {}),
+        },
+        "roles": {
+            **(current.get("roles") or {}),
+            **(payload.get("roles") or {}),
+        },
+    }
+    return await _save_singleton("settings", merged)
 
 
 @api_router.get("/media")

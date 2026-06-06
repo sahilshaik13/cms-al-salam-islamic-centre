@@ -3,23 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { api } from '@/lib/api';
-import {
-  Plus,
-  Link2,
-  GripVertical,
-  Edit,
-  ArrowRight,
-  BookOpen,
-  Eye,
-  Globe,
-  ClipboardList,
-  Play,
-  FileText,
-  Headphones,
-  File,
-  Lock,
-  Clock,
-} from 'lucide-react';
+import { Edit, GripVertical, ArrowRight, BookOpen, Eye, Globe, ClipboardList, Play, FileText, Headphones, File, Lock, Clock } from 'lucide-react';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { StatusPill, Avatar } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
@@ -41,8 +25,15 @@ export default function ChapterDetailDesktop() {
   const { t, i18n } = useTranslation();
   const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
   const { data: course } = useSWR(['course', courseId], () => api.course(courseId));
-  const { data: chapter } = useSWR(['chapter', chapterId], () => api.chapter(chapterId));
+  const { data: chapter, error: chapterError } = useSWR(['chapter', chapterId], () => api.chapter(chapterId));
 
+  if (chapterError) {
+    return (
+      <div className="p-8">
+        <p className="text-[var(--brand-pink)]">{chapterError.message || t('common.noResults')}</p>
+      </div>
+    );
+  }
   if (!chapter || !course) return <div className="p-8">{t('common.loading')}</div>;
 
   const cc = colorFor(chapter.color);
@@ -67,17 +58,17 @@ export default function ChapterDetailDesktop() {
         />
         <div className="flex gap-3 shrink-0 flex-wrap">
           <Link
-            to={`/academy/communities/lesson/new?chapter=${chapterId}`}
+            to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/edit`}
+            className="btn-outline-soft"
+          >
+            <Edit size={16} /> {t('common.edit')}
+          </Link>
+          <Link
+            to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/builder`}
             className="btn-primary"
           >
-            <Plus size={16} /> {t('chapter.addLesson')}
+            {t('chapter.openBuilder')}
           </Link>
-          <button
-            type="button"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm bg-[var(--accent-blue-tint)] text-[var(--accent-blue)] border border-[var(--accent-blue-soft)] hover:bg-[var(--accent-blue-soft)] transition-colors"
-          >
-            <Link2 size={16} /> {t('chapter.attachTest')}
-          </button>
         </div>
       </div>
 
@@ -128,8 +119,8 @@ export default function ChapterDetailDesktop() {
                   >
                     <button
                       type="button"
-                      className="text-[var(--outline-strong)] cursor-grab opacity-40 group-hover:opacity-100 shrink-0"
-                      aria-label="Reorder lesson"
+                      className="text-[var(--outline-strong)] opacity-40 shrink-0"
+                      aria-hidden
                     >
                       <GripVertical size={16} />
                     </button>
@@ -151,9 +142,12 @@ export default function ChapterDetailDesktop() {
                     </div>
                     <StatusPill status={l.status} className="shrink-0" />
                     <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto">
-                      <button type="button" className="btn-outline-soft !py-1.5 !px-3 !text-xs">
+                      <Link
+                        to={`/academy/communities/lesson/${l.id}`}
+                        className="btn-outline-soft !py-1.5 !px-3 !text-xs"
+                      >
                         <Edit size={11} /> {t('common.edit')}
-                      </button>
+                      </Link>
                       <Link
                         to={`/academy/communities/lesson/${l.id}`}
                         className="btn-primary !py-1.5 !px-3 !text-xs"

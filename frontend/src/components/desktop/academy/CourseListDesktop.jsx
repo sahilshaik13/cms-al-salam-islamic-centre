@@ -82,12 +82,12 @@ const CourseCard = ({ c, idx, communityId }) => {
         <div className="flex items-start gap-2 mb-3">
           <GripVertical size={16} className="text-[var(--ink-soft)] shrink-0 mt-0.5" aria-hidden />
           <h3 className="font-bold leading-tight line-clamp-2 flex-1 min-w-0">{courseName}</h3>
-          <button
-            type="button"
+          <Link
+            to={`/academy/communities/${communityId}/courses/${c.id}/edit`}
             className="btn-outline-soft !py-1 !px-2.5 !text-[11px] shrink-0"
           >
             <Edit size={11} /> {t('common.edit')}
-          </button>
+          </Link>
         </div>
         {c.teacher && (
           <div className="flex items-center gap-2 text-[var(--ink-muted)] text-sm mb-3">
@@ -226,9 +226,13 @@ export default function CourseListDesktop() {
             {t('courses.subtitleIn', { name: communityName })}
           </p>
         </div>
-        <button type="button" className="btn-primary shrink-0" data-testid="add-course-btn">
+        <Link
+          to={`/academy/communities/${communityId}/courses/new/builder`}
+          className="btn-primary shrink-0"
+          data-testid="add-course-btn"
+        >
           <Plus size={16} /> {t('courses.add')}
-        </button>
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 mb-6">

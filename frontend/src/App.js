@@ -5,6 +5,7 @@ import '@/i18n';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { AdaptiveShell } from '@/components/shared/AdaptiveShell';
+import { SettingsBootstrap } from '@/components/shared/SettingsBootstrap';
 import { AuthTransitionLayout } from '@/components/shared/PageTransition';
 import LoginPage from '@/pages/Login';
 import AppSelector from '@/pages/AppSelector';
@@ -13,10 +14,17 @@ import {
   OverviewPage,
   CommunitiesPage,
   CommunityDetailPage,
+  CommunityBuilderPage,
+  CommunityEditorPage,
   CourseListPage,
   CourseDetailPage,
+  CourseBuilderPage,
+  CourseEditorPage,
   ChapterDetailPage,
+  ChapterBuilderPage,
+  ChapterEditorPage,
   LessonEditorPage,
+  LessonBuilderPage,
   MediaPickerRoutePage,
 } from '@/pages/academy/AcademyScreens';
 import PeopleStudentsPage from '@/pages/academy/PeopleStudents';
@@ -41,6 +49,7 @@ function LegacyContentRedirect() {
 export default function App() {
   return (
     <BrowserRouter>
+      <SettingsBootstrap />
       <Routes>
         <Route element={<AuthTransitionLayout />}>
           <Route path="/login" element={<LoginPage />} />
@@ -64,11 +73,29 @@ export default function App() {
           <Route index element={<OverviewPage />} />
           <Route path="communities" element={<CommunitiesPage />} />
           <Route path="communities/media" element={<MediaPickerRoutePage />} />
+          <Route path="communities/lesson/new" element={<LessonBuilderPage />} />
           <Route path="communities/lesson/:lessonId" element={<LessonEditorPage />} />
+          <Route path="communities/:communityId/edit" element={<CommunityEditorPage />} />
+          <Route path="communities/:communityId/builder" element={<CommunityBuilderPage />} />
           <Route path="communities/:communityId" element={<CommunityDetailPage />} />
           <Route path="communities/:communityId/courses" element={<CourseListPage />} />
+          <Route
+            path="communities/:communityId/courses/:courseId/edit"
+            element={<CourseEditorPage />}
+          />
+          <Route
+            path="communities/:communityId/courses/:courseId/builder"
+            element={<CourseBuilderPage />}
+          />
           <Route path="communities/:communityId/courses/:courseId" element={<CourseDetailPage />} />
-          <Route path="communities/:communityId/courses/:courseId/chapters" element={<CourseDetailPage />} />
+          <Route
+            path="communities/:communityId/courses/:courseId/chapters/:chapterId/edit"
+            element={<ChapterEditorPage />}
+          />
+          <Route
+            path="communities/:communityId/courses/:courseId/chapters/:chapterId/builder"
+            element={<ChapterBuilderPage />}
+          />
           <Route
             path="communities/:communityId/courses/:courseId/chapters/:chapterId"
             element={<ChapterDetailPage />}

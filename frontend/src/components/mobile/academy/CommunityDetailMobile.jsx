@@ -21,6 +21,7 @@ import { CommunityDetailHero, CommunityLogoBadge } from '@/components/shared/Com
 import { colorFor } from '@/lib/colors';
 import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
+import { CommunityLiveNow } from '@/components/shared/academy/CommunityLiveNow';
 
 export default function CommunityDetailMobile() {
   const { communityId } = useParams();
@@ -77,15 +78,24 @@ export default function CommunityDetailMobile() {
         >
           <ChevronLeft size={18} />
         </Link>
-        <button
-          type="button"
-          className="absolute top-3 right-3 z-20 px-3 py-1.5 bg-white rounded-lg text-xs font-semibold shadow-sm"
-        >
-          <Edit size={11} className="inline mr-1" /> {t('common.edit')}
-        </button>
+        <div className="absolute top-3 right-3 z-20 flex gap-2">
+          <Link
+            to={`/academy/communities/${communityId}/edit`}
+            className="px-3 py-1.5 bg-white rounded-lg text-xs font-semibold shadow-sm"
+          >
+            <Edit size={11} className="inline mr-1" /> {t('common.edit')}
+          </Link>
+          <Link
+            to={`/academy/communities/${communityId}/builder`}
+            className="px-3 py-1.5 bg-[var(--brand-pink)] text-white rounded-lg text-xs font-semibold shadow-sm"
+          >
+            {t('community.openBuilder')}
+          </Link>
+        </div>
       </div>
 
       <FadeIn delay={0.1} className="px-4 mt-5 space-y-4">
+        <CommunityLiveNow communityId={communityId} compact />
         <div className="card-soft p-4">
           <div className="flex items-center gap-2 mb-2">
             <UserCheck size={14} className="text-[var(--brand-sage)]" />

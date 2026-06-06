@@ -26,8 +26,7 @@ export default function LoginPage() {
   return (
     <div
       dir="ltr"
-      className="relative min-h-screen overflow-hidden bg-[#fbf9f3]"
-      style={{ '--brand-pink': '#f1aebc' }}
+      className="relative min-h-screen overflow-hidden bg-[var(--surface)]"
     >
       <LoginColorPalette />
 
@@ -62,7 +61,7 @@ export default function LoginPage() {
             <div className="relative group">
               <User
                 size={20}
-                className="absolute top-1/2 -translate-y-1/2 ltr:left-4 rtl:right-4 text-gray-400 group-focus-within:text-[#f1aebc] transition-colors"
+                className="absolute top-1/2 -translate-y-1/2 ltr:left-4 rtl:right-4 text-gray-400 group-focus-within:text-[var(--brand-pink)] transition-colors"
               />
               <input
                 data-testid="login-identifier"
@@ -77,7 +76,7 @@ export default function LoginPage() {
             <div className="relative group">
               <Lock
                 size={20}
-                className="absolute top-1/2 -translate-y-1/2 ltr:left-4 rtl:right-4 text-gray-400 group-focus-within:text-[#f1aebc] transition-colors"
+                className="absolute top-1/2 -translate-y-1/2 ltr:left-4 rtl:right-4 text-gray-400 group-focus-within:text-[var(--brand-pink)] transition-colors"
               />
               <input
                 data-testid="login-password"
@@ -90,7 +89,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShow((s) => !s)}
-                className="absolute top-1/2 -translate-y-1/2 ltr:right-4 rtl:left-4 text-gray-400 hover:text-[#f1aebc] transition-colors"
+                className="absolute top-1/2 -translate-y-1/2 ltr:right-4 rtl:left-4 text-gray-400 hover:text-[var(--brand-pink)] transition-colors"
               >
                 {show ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
@@ -110,7 +109,7 @@ export default function LoginPage() {
           <div className="mt-8 text-center">
             <a
               href="#"
-              className="text-[#f1aebc] hover:text-[#e69ba9] transition-colors border-b border-dotted border-[#f1aebc] pb-0.5 text-lg inline-block"
+              className="text-[var(--brand-pink)] hover:text-[var(--btn-pink-hover)] transition-colors border-b border-dotted border-[var(--brand-pink)] pb-0.5 text-lg inline-block"
             >
               {t('common.needHelp')}
             </a>

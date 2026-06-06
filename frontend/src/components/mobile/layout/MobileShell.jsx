@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLang } from '@/contexts/LangContext';
 import { PageTransition } from '@/components/shared/PageTransition';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -21,6 +22,7 @@ export const MobileShell = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
+  const { dir } = useLang();
   const [drawer, setDrawer] = useState(false);
   const isAr = i18n.language === 'ar';
 
@@ -28,7 +30,7 @@ export const MobileShell = () => {
 
   return (
     <div
-      dir="ltr"
+      dir={dir}
       lang={isAr ? 'ar' : 'en'}
       className="flex flex-col h-[100svh] overflow-hidden bg-[var(--surface)]"
       data-testid="mobile-shell"

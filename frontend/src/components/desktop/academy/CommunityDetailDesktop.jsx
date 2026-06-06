@@ -28,6 +28,7 @@ import { CommunityDetailHero, CommunityLogoBadge } from '@/components/shared/Com
 import { colorFor } from '@/lib/colors';
 import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
+import { CommunityLiveNow } from '@/components/shared/academy/CommunityLiveNow';
 
 const CourseTile = ({ c, communityId }) => {
   const { t, i18n } = useTranslation();
@@ -55,9 +56,12 @@ const CourseTile = ({ c, communityId }) => {
           <span>{c.students_count} {t('courses.students')}</span>
         </div>
         <div className="flex items-center justify-end gap-2">
-          <button type="button" className="btn-outline-soft !py-2 !px-3 !text-xs">
+          <Link
+            to={`/academy/communities/${communityId}/courses/${c.id}/edit`}
+            className="btn-outline-soft !py-2 !px-3 !text-xs"
+          >
             <Edit size={12} /> {t('common.edit')}
-          </button>
+          </Link>
           <Link
             to={`/academy/communities/${communityId}/courses/${c.id}`}
             className="btn-primary !py-2 !px-4 !text-xs"
@@ -113,9 +117,12 @@ export default function CommunityDetailDesktop() {
             { label: communityName },
           ]}
         />
-        <button type="button" className="btn-primary shrink-0">
+        <Link
+          to={`/academy/communities/${communityId}/courses/new/builder`}
+          className="btn-primary shrink-0"
+        >
           <Plus size={16} /> {t('courses.add')}
-        </button>
+        </Link>
       </div>
 
       {/* Hero */}
@@ -157,9 +164,14 @@ export default function CommunityDetailDesktop() {
                 </div>
               </div>
             </div>
-            <button type="button" className="btn-outline-soft !px-4 !py-2 shrink-0">
-              <Edit size={12} /> {t('community.editDetails')}
-            </button>
+            <div className="flex gap-2 shrink-0">
+              <Link to={`/academy/communities/${communityId}/edit`} className="btn-outline-soft !px-4 !py-2">
+                <Edit size={12} /> {t('common.edit')}
+              </Link>
+              <Link to={`/academy/communities/${communityId}/builder`} className="btn-primary !px-4 !py-2">
+                {t('community.openBuilder')}
+              </Link>
+            </div>
           </CommunityDetailHero>
 
           <div className="px-8 py-4 border-t border-[var(--outline)]/40 flex items-center justify-between bg-white">
@@ -176,6 +188,12 @@ export default function CommunityDetailDesktop() {
               {t('community.changeImage')}
             </button>
           </div>
+        </div>
+      </FadeIn>
+
+      <FadeIn delay={0.1}>
+        <div className="mt-6">
+          <CommunityLiveNow communityId={communityId} />
         </div>
       </FadeIn>
 

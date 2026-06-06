@@ -24,7 +24,9 @@ export default function CommunitiesMobile() {
           </h1>
           <p className="text-left text-xs text-[var(--ink-muted)]">{t('communities.subtitle')}</p>
         </div>
-        <button className="btn-primary !p-2" data-testid="m-add-community"><Plus size={16}/></button>
+        <Link to="/academy/communities/new/builder" className="btn-primary !p-2" data-testid="m-add-community">
+          <Plus size={16} />
+        </Link>
       </div>
 
       <div className="relative mb-5">

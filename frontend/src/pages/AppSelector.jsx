@@ -47,7 +47,7 @@ const Card = ({ active, icon: Icon, illustrationSrc, title, desc, cta, onClick, 
       <button
         onClick={onClick}
         data-testid="selector-open-academy"
-        className="w-full inline-flex items-center justify-center gap-2 rounded-lg py-3 px-6 font-medium text-sm text-white bg-[#f494a3] transition-[background-color,color,box-shadow] duration-300 ease-in-out group-hover:bg-[#cce1bc] group-hover:text-[#54643B]"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-lg py-3 px-6 font-medium text-sm text-white bg-[var(--brand-pink)] transition-[background-color,color,box-shadow] duration-300 ease-in-out group-hover:bg-[#cce1bc] group-hover:text-[#54643B]"
       >
         {cta} <ArrowRight size={16} />
       </button>
@@ -72,7 +72,7 @@ export default function AppSelectorPage() {
     <div
       dir="ltr"
       lang={isAr ? 'ar' : 'en'}
-      className="h-screen flex flex-col overflow-hidden bg-[#f7f9f9] text-[#1a1c18]"
+      className="h-screen flex flex-col overflow-hidden bg-[var(--surface)] text-[#1a1c18]"
       style={{
         backgroundImage: `url(${APP_SELECTOR_ASSETS.background})`,
         backgroundRepeat: 'no-repeat',
@@ -84,7 +84,7 @@ export default function AppSelectorPage() {
         <LoginLogo className="max-w-[180px] sm:max-w-[220px]" />
         <div className="flex items-center gap-3 md:gap-4">
           <LanguageToggle />
-          <div className="w-10 h-10 rounded-full bg-[#f494a3]/20 flex items-center justify-center text-sm font-medium">
+          <div className="w-10 h-10 rounded-full bg-[var(--brand-pink)]/20 flex items-center justify-center text-sm font-medium">
             {user?.initials || 'AD'}
           </div>
           <div className="flex items-center gap-1 cursor-pointer">
@@ -141,11 +141,11 @@ export default function AppSelectorPage() {
 
         <div className="mt-6 md:mt-8 flex items-center justify-center gap-4 text-sm text-[#74776d] shrink-0 pb-4">
           <div className="h-px w-12 bg-[#74776d]/30 relative">
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#f494a3]/50" />
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[var(--brand-pink)]/50" />
           </div>
           <span>{t('selector.footer')}</span>
           <div className="h-px w-12 bg-[#74776d]/30 relative">
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[#f494a3]/50" />
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[var(--brand-pink)]/50" />
           </div>
         </div>
       </main>

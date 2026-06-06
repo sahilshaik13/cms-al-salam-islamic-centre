@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
+import { isFormDirty } from '@/lib/isFormDirty';
 
 const emptyForm = {
   name: '',
@@ -13,42 +14,55 @@ const emptyForm = {
   test_id: null,
 };
 
+function lessonToForm(lesson, context) {
+  return {
+    name: lesson.name || '',
+    type: lesson.type || 'Video',
+    youtube: lesson.youtube || '',
+    description: lesson.description || '',
+    status: lesson.status || 'Draft',
+    test_id: lesson.test_id ?? context?.test?.id ?? null,
+  };
+}
+
 export function useLessonEditor(lessonId) {
   const [searchParams] = useSearchParams();
   const chapterId = searchParams.get('chapter') || '';
   const navigate = useNavigate();
-  const initialized = useRef(false);
+  const snapshotReady = useRef(false);
 
   const swrKey = useMemo(
     () => ['lessonContext', lessonId, chapterId],
     [lessonId, chapterId]
   );
-  const { data: context, isLoading, error } = useSWR(swrKey, () =>
-    api.lessonContext(lessonId, chapterId)
+  const { data: context, isLoading, error } = useSWR(
+    lessonId && lessonId !== 'new' ? swrKey : null,
+    () => api.lessonContext(lessonId, chapterId)
   );
 
   const [form, setForm] = useState(emptyForm);
+  const [savedForm, setSavedForm] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  const isDirty = useMemo(
+    () => isFormDirty(form, savedForm),
+    [form, savedForm]
+  );
+
   useEffect(() => {
-    initialized.current = false;
+    snapshotReady.current = false;
     setForm(emptyForm);
+    setSavedForm(null);
     setFeedback(null);
   }, [lessonId, chapterId]);
 
   useEffect(() => {
-    if (!context?.lesson || initialized.current) return;
-    initialized.current = true;
-    const lesson = context.lesson;
-    setForm({
-      name: lesson.name || '',
-      type: lesson.type || 'Video',
-      youtube: lesson.youtube || '',
-      description: lesson.description || '',
-      status: lesson.status || 'Draft',
-      test_id: lesson.test_id ?? context.test?.id ?? null,
-    });
+    if (!context?.lesson || snapshotReady.current) return;
+    snapshotReady.current = true;
+    const initial = lessonToForm(context.lesson, context);
+    setForm(initial);
+    setSavedForm(initial);
   }, [context]);
 
   const patchForm = useCallback((patch) => {
@@ -57,13 +71,18 @@ export function useLessonEditor(lessonId) {
 
   const save = useCallback(
     async (action) => {
-      if (!form.name.trim()) return;
+      if (!form.name.trim() || !isFormDirty(form, savedForm)) return;
       setSaving(true);
       setFeedback(null);
       try {
         await api.saveLesson(lessonId, chapterId, form, action);
+        const nextForm = {
+          ...form,
+          status: action === 'publish' ? 'Published' : 'Draft',
+        };
+        setForm(nextForm);
+        setSavedForm(nextForm);
         setFeedback({ action, at: Date.now() });
-        patchForm({ status: action === 'publish' ? 'Published' : 'Draft' });
         await mutate(swrKey);
         scheduleReturnAfterSave(navigate);
       } catch (err) {
@@ -72,7 +91,7 @@ export function useLessonEditor(lessonId) {
         setSaving(false);
       }
     },
-    [chapterId, form, lessonId, navigate, patchForm, swrKey]
+    [chapterId, form, lessonId, navigate, savedForm, swrKey]
   );
 
   const saveDraft = useCallback(() => save('draft'), [save]);
@@ -90,5 +109,6 @@ export function useLessonEditor(lessonId) {
     isLoading,
     error,
     chapterId,
+    isDirty,
   };
 }

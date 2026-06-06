@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { api } from '@/lib/api';
-import { Plus, Link2, ChevronLeft, BookOpen, ArrowRight, Play, FileText, File, Headphones } from 'lucide-react';
+import { Edit, ChevronLeft, BookOpen, ArrowRight, Play, FileText, File, Headphones } from 'lucide-react';
 import { StatusPill } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { colorFor } from '@/lib/colors';
@@ -14,7 +14,14 @@ const TYPE_ICON = { Video: Play, Text: FileText, PDF: File, Audio: Headphones };
 export default function ChapterDetailMobile() {
   const { communityId, courseId, chapterId } = useParams();
   const { t, i18n } = useTranslation();
-  const { data: chapter } = useSWR(['chapter', chapterId], () => api.chapter(chapterId));
+  const { data: chapter, error: chapterError } = useSWR(['chapter', chapterId], () => api.chapter(chapterId));
+  if (chapterError) {
+    return (
+      <div className="p-4">
+        <p className="text-[var(--brand-pink)]">{chapterError.message || t('common.noResults')}</p>
+      </div>
+    );
+  }
   if (!chapter) return <div className="p-4">{t('common.loading')}</div>;
   const cc = colorFor(chapter.color);
   const chapterName = localizedName(chapter, i18n.language);
@@ -39,8 +46,18 @@ export default function ChapterDetailMobile() {
       </div>
 
       <div className="px-4 mt-4 flex gap-2">
-        <Link to={`/academy/communities/lesson/new?chapter=${chapterId}`} className="btn-primary flex-1"><Plus size={14}/> {t('chapter.addLesson')}</Link>
-        <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs bg-[var(--accent-teal-tint)] text-[var(--accent-teal)]"><Link2 size={14}/></button>
+        <Link
+          to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/edit`}
+          className="btn-outline-soft flex-1 !justify-center"
+        >
+          <Edit size={14} /> {t('common.edit')}
+        </Link>
+        <Link
+          to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/builder`}
+          className="btn-primary flex-1 !justify-center"
+        >
+          {t('chapter.openBuilder')}
+        </Link>
       </div>
 
       <FadeIn delay={0.1} className="px-4 mt-5">

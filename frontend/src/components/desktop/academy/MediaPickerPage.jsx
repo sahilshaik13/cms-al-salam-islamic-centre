@@ -252,8 +252,10 @@ export default function MediaPickerPage() {
     [media, tab, search, i18n.language]
   );
 
-  const communityName = localizedCommunityName(community, i18n.language) || t('common.loading');
-  const courseName = localizedCourseName(course, i18n.language) || t('common.loading');
+  const communityName = community
+    ? localizedCommunityName(community, i18n.language)
+    : t('common.loading');
+  const courseName = course ? localizedCourseName(course, i18n.language) : t('common.loading');
 
   return (
     <div className={isMobile ? 'px-4 py-5 pb-24' : 'p-8 max-w-[1400px] mx-auto'} data-testid="media-picker">
