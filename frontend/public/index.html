@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#F6F9F3" />
         <meta name="description" content="Markaz Al Salam Academy CMS" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,7 +25,19 @@
     </head>
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
-        <div id="root"></div>
+        <div id="root">
+            <div id="initial-loader" aria-busy="true" aria-label="Loading">
+                <img
+                    class="initial-loader__logo"
+                    src="%PUBLIC_URL%/assets/login/logo-6.svg"
+                    alt="Markaz Al Salam"
+                    width="184"
+                    height="64"
+                />
+                <div class="initial-loader__spinner" aria-hidden="true"></div>
+                <p class="initial-loader__text">Loading…</p>
+            </div>
+        </div>
         <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

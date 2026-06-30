@@ -7,7 +7,7 @@ import '@/i18n';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { AdaptiveShell } from '@/components/shared/AdaptiveShell';
 import { SettingsBootstrap } from '@/components/shared/SettingsBootstrap';
-import { PageLoader } from '@/components/shared/PageLoader';
+import { LoadingScreen } from '@/components/shared/LoadingScreen';
 import LoginPage from '@/pages/Login';
 import AppSelector from '@/pages/AppSelector';
 
@@ -52,7 +52,7 @@ function AppRoutes() {
   const location = useLocation();
 
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<LoadingScreen variant="full" />}>
       <Routes location={location}>
           <Route path="/login" element={<LoginPage />} />
           <Route
