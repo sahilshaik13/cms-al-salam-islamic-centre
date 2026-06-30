@@ -1,3 +1,5 @@
+import { normalizeThemeColor, THEME_BACKGROUNDS } from '@/lib/colors';
+
 const publicUrl = process.env.PUBLIC_URL || '';
 
 /** Resolve a path under /public (e.g. `assets/login/building.svg`). */
@@ -23,11 +25,29 @@ export const BRAND_ASSETS = {
   logoMas: assetUrl('assets/brand/logo-mas.svg'),
 };
 
+/** Banner artwork keyed by theme color (one banner per theme). */
+export const THEME_BANNERS = {
+  green: assetUrl('assets/communities/new-muslims.svg'),
+  pink: assetUrl('assets/communities/hindi-urdu.svg'),
+  blue: assetUrl('assets/communities/women.svg'),
+  orange: assetUrl('assets/communities/stud-know.svg'),
+};
+
+export function themeBannerFor(color) {
+  const theme = normalizeThemeColor(color);
+  return THEME_BANNERS[theme] || THEME_BANNERS.green;
+}
+
+export function themeBackgroundFor(color) {
+  const theme = normalizeThemeColor(color);
+  return THEME_BACKGROUNDS[theme] || THEME_BACKGROUNDS.green;
+}
+
 export const COMMUNITY_ILLUSTRATIONS = {
-  'c-new-muslims': assetUrl('assets/communities/new-muslims.svg'),
-  'c-hindi-urdu': assetUrl('assets/communities/hindi-urdu.svg'),
-  'c-women': assetUrl('assets/communities/women.svg'),
-  'c-student-knowledge': assetUrl('assets/communities/stud-know.svg'),
+  'c-new-muslims': THEME_BANNERS.green,
+  'c-hindi-urdu': THEME_BANNERS.pink,
+  'c-women': THEME_BANNERS.blue,
+  'c-student-knowledge': THEME_BANNERS.orange,
 };
 
 export const COMMUNITY_LOGOS = {
@@ -82,4 +102,16 @@ export function resolveIllustrationSrc(illustration) {
     return LEGACY_ILLUSTRATION_PATHS[illustration];
   }
   return assetUrl(illustration);
+}
+
+/** Custom logo upload, then legacy per-id defaults. */
+export function resolveCommunityLogo(community) {
+  if (!community) return null;
+  if (community.logo) {
+    return resolveIllustrationSrc(community.logo) || community.logo;
+  }
+  if (community.id && COMMUNITY_LOGOS[community.id]) {
+    return COMMUNITY_LOGOS[community.id];
+  }
+  return null;
 }

@@ -18,7 +18,7 @@ export default function CommunitiesDesktop() {
   const filtered = communities.filter((c) => matchesCommunitySearch(c, search));
 
   return (
-    <div className="p-8 lg:p-10" data-testid="communities-desktop">
+    <div className="academy-page-fluid" data-testid="communities-desktop">
       <div className="flex justify-between items-end mb-8">
         <div>
           <h1 className="font-display font-bold text-2xl tracking-[0.18em] uppercase text-[var(--ink)] text-left mb-2">
@@ -49,11 +49,11 @@ export default function CommunitiesDesktop() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 shell-lg:gap-6">
         {filtered.map((c, i) => (
           <FadeIn key={c.id} delay={i*0.04}>
             <div className="card-soft overflow-hidden flex flex-col">
-              <CommunityArtwork communityId={c.id} illustration={c.illustration} color={c.color}/>
+              <CommunityArtwork community={c} communityId={c.id} color={c.color} />
               <div className="p-6 flex-1 flex flex-col bg-white">
                 <h2
                   className="text-left text-xl font-bold text-[var(--ink)] leading-snug mb-3"
@@ -77,8 +77,8 @@ export default function CommunitiesDesktop() {
                     </span>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <Link to={`/academy/communities/${c.id}/edit`} className="btn-outline-soft !py-2 !px-3 !text-xs">
-                      <Edit size={12} /> {t('common.edit')}
+                    <Link to={`/academy/communities/${c.id}/builder`} className="btn-outline-soft !py-2 !px-3 !text-xs">
+                      <Edit size={12} /> {t('common.manage')}
                     </Link>
                     <Link to={`/academy/communities/${c.id}`} className="btn-primary !py-2 !px-4 !text-xs" data-testid={`open-${c.id}`}>
                       {t('common.open')} <ArrowRight size={14}/>

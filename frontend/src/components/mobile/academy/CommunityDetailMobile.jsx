@@ -34,15 +34,10 @@ export default function CommunityDetailMobile() {
   return (
     <div className="pb-6" data-testid="community-detail-mobile">
       <div className="relative">
-        <CommunityDetailHero
-          communityId={data.id}
-          illustration={data.illustration}
-          color={data.color}
-          compact
-        >
+        <CommunityDetailHero color={data.color} compact>
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <CommunityLogoBadge
-              communityId={data.id}
+              community={data}
               accent={cc.accent}
               size="heroCompact"
               className="shrink-0 shadow-sm"
@@ -78,18 +73,12 @@ export default function CommunityDetailMobile() {
         >
           <ChevronLeft size={18} />
         </Link>
-        <div className="absolute top-3 right-3 z-20 flex gap-2">
-          <Link
-            to={`/academy/communities/${communityId}/edit`}
-            className="px-3 py-1.5 bg-white rounded-lg text-xs font-semibold shadow-sm"
-          >
-            <Edit size={11} className="inline mr-1" /> {t('common.edit')}
-          </Link>
+        <div className="absolute top-3 right-3 z-20">
           <Link
             to={`/academy/communities/${communityId}/builder`}
             className="px-3 py-1.5 bg-[var(--brand-pink)] text-white rounded-lg text-xs font-semibold shadow-sm"
           >
-            {t('community.openBuilder')}
+            <Edit size={11} className="inline mr-1" /> {t('common.manage')}
           </Link>
         </div>
       </div>

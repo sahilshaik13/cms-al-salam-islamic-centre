@@ -38,7 +38,7 @@ export default function CommunitiesMobile() {
         {filtered.map((c, i) => (
             <FadeIn key={c.id} delay={i*0.04}>
               <Link to={`/academy/communities/${c.id}`} className="block card-soft overflow-hidden">
-                <CommunityArtwork communityId={c.id} illustration={c.illustration} color={c.color} compact/>
+                <CommunityArtwork community={c} communityId={c.id} color={c.color} compact/>
                 <div className="p-4 bg-white">
                   <h3 className="text-left text-base font-bold text-[var(--ink)] leading-snug mb-2">
                     {localizedCommunityName(c, i18n.language)}

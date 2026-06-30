@@ -22,7 +22,7 @@ export default function CourseFormDesktop({
   selectedTeacher,
 }) {
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] gap-8 items-start">
+    <div className="academy-split">
       <FadeIn delay={0.05} className="min-w-0">
         <div className="card-soft p-6 space-y-5">
           <h2 className="font-bold text-base">{t('course.details')}</h2>
@@ -96,34 +96,6 @@ export default function CourseFormDesktop({
                 className="input-field text-sm"
                 disabled={isLoading}
               />
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">{t('course.colorLabel')}</label>
-            <div className="flex flex-wrap gap-3">
-              {colorOptions.map((color) => {
-                const cc = colorFor(color);
-                return (
-                  <label key={color} className="cursor-pointer">
-                    <input
-                      type="radio"
-                      name="course-color"
-                      checked={form.color === color}
-                      onChange={() => patchForm({ color })}
-                      className="sr-only"
-                    />
-                    <span
-                      className={`inline-flex w-9 h-9 rounded-full border-2 transition-all ${
-                        form.color === color
-                          ? 'border-[var(--brand-pink)] scale-110'
-                          : 'border-transparent'
-                      }`}
-                      style={{ background: cc.soft, boxShadow: `inset 0 0 0 2px ${cc.accent}44` }}
-                      title={color}
-                    />
-                  </label>
-                );
-              })}
             </div>
           </div>
         </div>

@@ -1,17 +1,6 @@
 import React from 'react';
 import { colorFor } from '@/lib/colors';
-import {
-  COMMUNITY_ILLUSTRATIONS,
-  COMMUNITY_LOGOS,
-  resolveIllustrationSrc,
-} from '@/lib/assets';
-
-const ARTWORK_BACKGROUNDS = {
-  'c-new-muslims': '#f1f5e8',
-  'c-hindi-urdu': '#faf0f4',
-  'c-women': '#eef6fb',
-  'c-student-knowledge': '#fdf4ed',
-};
+import { resolveCommunityLogo, themeBackgroundFor, themeBannerFor } from '@/lib/assets';
 
 const LOGO_SIZES = {
   card: { box: 'top-4 left-4 h-[4.5rem] w-[4.5rem]', logo: 'h-[72%] w-[72%]', absolute: true },
@@ -21,16 +10,15 @@ const LOGO_SIZES = {
   detail: { box: 'h-24 w-24', logo: 'h-[72%] w-[72%]', absolute: false },
 };
 
-function communityIllustrationSrc(communityId, illustration) {
-  return (
-    resolveIllustrationSrc(illustration) ||
-    (communityId && COMMUNITY_ILLUSTRATIONS[communityId]) ||
-    null
-  );
-}
-
-export function CommunityLogoBadge({ communityId, accent, size = 'card', className = '' }) {
-  const logo = COMMUNITY_LOGOS[communityId];
+export function CommunityLogoBadge({
+  communityId,
+  logoSrc,
+  community,
+  accent,
+  size = 'card',
+  className = '',
+}) {
+  const logo = logoSrc || resolveCommunityLogo(community || (communityId ? { id: communityId } : null));
   const s = LOGO_SIZES[size] || LOGO_SIZES.card;
 
   return (
@@ -50,9 +38,9 @@ export function CommunityLogoBadge({ communityId, accent, size = 'card', classNa
   );
 }
 
-export function CommunityDetailHero({ communityId, illustration, compact = false, children }) {
-  const src = communityIllustrationSrc(communityId, illustration);
-  const background = ARTWORK_BACKGROUNDS[communityId] || '#f1f5e8';
+export function CommunityDetailHero({ color, logoSrc, community, compact = false, children }) {
+  const src = themeBannerFor(color);
+  const background = themeBackgroundFor(color);
 
   return (
     <div
@@ -80,15 +68,16 @@ export function CommunityDetailHero({ communityId, illustration, compact = false
 
 export function CommunityArtwork({
   communityId,
-  illustration,
+  logoSrc,
+  community,
   color,
   compact = false,
   variant = 'card',
   showBadge = true,
 }) {
   const c = colorFor(color);
-  const src = communityIllustrationSrc(communityId, illustration);
-  const background = ARTWORK_BACKGROUNDS[communityId] || `${c.soft}99`;
+  const src = themeBannerFor(color);
+  const background = themeBackgroundFor(color);
 
   const height = compact ? 'h-24' : 'h-40';
 
@@ -110,7 +99,13 @@ export function CommunityArtwork({
         />
       )}
       {showBadge && badgeSize && (
-        <CommunityLogoBadge communityId={communityId} accent={c.accent} size={badgeSize} />
+        <CommunityLogoBadge
+          communityId={communityId}
+          logoSrc={logoSrc}
+          community={community}
+          accent={c.accent}
+          size={badgeSize}
+        />
       )}
     </div>
   );

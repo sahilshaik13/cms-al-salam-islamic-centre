@@ -94,7 +94,7 @@ export function OverviewKpiCard({ cfg, label, value, delta, cta, compact = false
           <StatIconBadge cfg={cfg} size={compact ? 16 : 20} className={compact ? 'w-9 h-9' : 'w-12 h-12'} />
           <div className="flex-1 min-w-0">
             <p className="text-[var(--ink-muted)] font-medium mb-1 text-sm">{label}</p>
-            <h3 className={`font-bold mb-1 text-[var(--ink)] ${compact ? 'text-2xl leading-none' : 'text-3xl'}`}>
+            <h3 className={`font-bold mb-1 text-[var(--ink)] ${compact ? 'text-xl shell-lg:text-2xl leading-none' : 'text-2xl shell-lg:text-3xl'}`}>
               {value?.toLocaleString?.() ?? value}
             </h3>
             <p className={`text-xs font-medium ${cfg.text}`}>{delta}</p>

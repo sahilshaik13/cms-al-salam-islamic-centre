@@ -183,7 +183,7 @@ export default function CourseBuilderMobile() {
                 </div>
                 <div className="flex gap-2 mt-3">
                   <Link
-                    to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}/edit`}
+                    to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}/builder`}
                     className="btn-outline-soft flex-1 !py-2 !text-xs !justify-center"
                   >
                     <Edit size={11} /> {t('common.edit')}

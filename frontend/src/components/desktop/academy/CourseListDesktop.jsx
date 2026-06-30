@@ -83,7 +83,7 @@ const CourseCard = ({ c, idx, communityId }) => {
           <GripVertical size={16} className="text-[var(--ink-soft)] shrink-0 mt-0.5" aria-hidden />
           <h3 className="font-bold leading-tight line-clamp-2 flex-1 min-w-0">{courseName}</h3>
           <Link
-            to={`/academy/communities/${communityId}/courses/${c.id}/edit`}
+            to={`/academy/communities/${communityId}/courses/${c.id}/builder`}
             className="btn-outline-soft !py-1 !px-2.5 !text-[11px] shrink-0"
           >
             <Edit size={11} /> {t('common.edit')}
@@ -126,13 +126,7 @@ const CommunitySidebarCard = ({ community, communityId, communityName }) => {
 
   return (
     <div className="card-soft overflow-hidden sticky top-4">
-      <CommunityArtwork
-        communityId={community.id}
-        illustration={community.illustration}
-        color={community.color}
-        compact
-        showBadge={false}
-      />
+      <CommunityArtwork community={community} communityId={community.id} color={community.color} compact showBadge={false} />
       <div className="p-5">
         <h2 className="text-lg font-bold mb-3 leading-tight">{communityName}</h2>
         <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -210,7 +204,7 @@ export default function CourseListDesktop() {
   }, [sortedCourses]);
 
   return (
-    <div className="p-8" data-testid="course-list-desktop">
+    <div className="academy-page-fluid" data-testid="course-list-desktop">
       <Breadcrumb
         items={[
           { label: t('nav.communities'), to: '/academy/communities' },
@@ -221,7 +215,7 @@ export default function CourseListDesktop() {
 
       <div className="flex justify-between items-end mt-4 mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-bold mb-2">{t('courses.title')}</h1>
+          <h1 className="academy-title mb-2">{t('courses.title')}</h1>
           <p className="text-[var(--ink-muted)]">
             {t('courses.subtitleIn', { name: communityName })}
           </p>
@@ -291,7 +285,7 @@ export default function CourseListDesktop() {
 
       <div className="flex gap-6 items-start">
         {community && (
-          <aside className="w-[17.5rem] shrink-0 hidden xl:block">
+          <aside className="w-[15rem] shrink-0 hidden shell-lg:block">
             <CommunitySidebarCard
               community={community}
               communityId={communityId}
@@ -314,7 +308,7 @@ export default function CourseListDesktop() {
           <div
             className={
               viewMode === 'grid'
-                ? 'grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6'
+                ? 'grid grid-cols-1 md:grid-cols-2 shell-lg:grid-cols-2 2xl:grid-cols-3 gap-4 shell-lg:gap-6'
                 : 'flex flex-col gap-4'
             }
           >

@@ -63,7 +63,7 @@ export default function LessonFormDesktop({
       : '—';
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 shell-lg:grid-cols-3 gap-5 shell-lg:gap-8">
       <FadeIn delay={0.08} className="lg:col-span-2 space-y-6">
         <div className="card-soft p-6 space-y-6">
           <EditorTranslationHint />

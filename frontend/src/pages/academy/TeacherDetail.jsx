@@ -192,7 +192,7 @@ export default function TeacherDetailPage() {
   const metrics = tc.metrics || {};
 
   return (
-    <div className={isMobile ? 'pb-6' : 'p-8'} data-testid="teacher-detail">
+    <div className={isMobile ? 'pb-6' : 'academy-page-fluid'} data-testid="teacher-detail">
       {!isMobile && (
         <div className="max-w-[1200px] mx-auto mb-4 flex items-start justify-between">
           <div>
@@ -279,7 +279,7 @@ export default function TeacherDetailPage() {
       </FadeIn>
 
       <div
-        className={`grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6 ${
+        className={`grid grid-cols-1 shell-lg:grid-cols-3 gap-4 shell-lg:gap-6 mt-6 ${
           isMobile ? 'px-4' : 'max-w-[1200px] mx-auto'
         }`}
       >

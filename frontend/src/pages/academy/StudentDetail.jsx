@@ -56,7 +56,7 @@ export default function StudentDetailPage() {
   const metrics = s.metrics || {};
 
   return (
-    <div className={isMobile ? 'pb-6' : 'p-8'} data-testid="student-detail">
+    <div className={isMobile ? 'pb-6' : 'academy-page-fluid'} data-testid="student-detail">
       {!isMobile && (
         <div className="max-w-[1200px] mx-auto mb-4">
           <Breadcrumb
@@ -89,7 +89,7 @@ export default function StudentDetailPage() {
           <div className="flex items-start gap-4 flex-1">
             <Avatar initials={s.initials} color={s.avatar_color} size={isMobile ? 70 : 96} />
             <div className="flex flex-col gap-3">
-              <h1 className={isMobile ? 'text-xl font-bold' : 'text-3xl font-bold'}>{s.name}</h1>
+              <h1 className={isMobile ? 'text-xl font-bold' : 'academy-title'}>{s.name}</h1>
               <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--ink-muted)]">
                 <span className="flex items-center gap-1.5">
                   <Phone size={13} /> {s.phone}
@@ -188,7 +188,7 @@ export default function StudentDetailPage() {
       )}
 
       <div
-        className={`grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6 ${
+        className={`grid grid-cols-1 shell-lg:grid-cols-3 gap-4 shell-lg:gap-6 mt-6 ${
           isMobile ? 'px-4' : 'max-w-[1200px] mx-auto'
         }`}
       >

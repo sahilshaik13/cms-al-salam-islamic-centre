@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import React, { Suspense, useState } from 'react';
+import { useLocation, Outlet } from 'react-router-dom';
 import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, Menu, X, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
+import { AppLink } from '@/components/shared/AppLink';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLang } from '@/contexts/LangContext';
 import { PageTransition } from '@/components/shared/PageTransition';
-import { motion, AnimatePresence } from 'framer-motion';
+import { PageLoader } from '@/components/shared/PageLoader';
+import { useAppNavigate } from '@/hooks/useAppNavigate';
+import { m, AnimatePresence } from 'framer-motion';
 
 const TABS = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
@@ -19,7 +22,7 @@ const TABS = [
 
 export const MobileShell = () => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const { dir } = useLang();
@@ -45,19 +48,21 @@ export const MobileShell = () => {
       </header>
 
       {/* Content */}
-      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-20">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden pb-20" data-scroll-root>
         <PageTransition>
-          <Outlet />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </PageTransition>
       </main>
 
       {/* Bottom nav */}
       <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-[var(--outline)]/40 flex z-40">
         {TABS.map(tab => (
-          <Link key={tab.key} to={tab.to} data-testid={`mtab-${tab.key}`} className={`mobile-tab ${isActive(tab) ? 'active' : ''}`}>
+          <AppLink key={tab.key} to={tab.to} data-testid={`mtab-${tab.key}`} className={`mobile-tab ${isActive(tab) ? 'active' : ''}`}>
             <tab.icon size={20} />
             <span className="line-clamp-1">{t(`nav.${tab.key}`)}</span>
-          </Link>
+          </AppLink>
         ))}
         <button data-testid="mtab-more" onClick={() => setDrawer(true)} className="mobile-tab">
           <Settings size={20} />
@@ -69,12 +74,12 @@ export const MobileShell = () => {
       <AnimatePresence>
         {drawer && (
           <>
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 bg-black/40 z-40"
               onClick={() => setDrawer(false)}
             />
-            <motion.aside
+            <m.aside
               initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
               transition={{ duration: 0.3, ease: [0.22, 0.9, 0.3, 1] }}
               className="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 flex flex-col"
@@ -85,8 +90,8 @@ export const MobileShell = () => {
                 <button onClick={() => setDrawer(false)} className="p-2"><X size={18} /></button>
               </div>
               <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
-                <Link to="/academy/settings" onClick={() => setDrawer(false)} className={`sidebar-item ${isActive({to:'/academy/settings'})? 'active':''}`}><Settings size={18} /> {t('nav.settings')}</Link>
-                <Link to="/app-selector" onClick={() => setDrawer(false)} className="sidebar-item">Switch Workspace</Link>
+                <AppLink to="/academy/settings" onClick={() => setDrawer(false)} className={`sidebar-item ${isActive({to:'/academy/settings'})? 'active':''}`}><Settings size={18} /> {t('nav.settings')}</AppLink>
+                <AppLink to="/app-selector" onClick={() => setDrawer(false)} className="sidebar-item">Switch Workspace</AppLink>
               </nav>
               <div className="p-3 border-t border-[var(--outline)]/40 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[var(--brand-sage-soft)] text-[var(--brand-sage)] flex items-center justify-center font-bold text-sm">{user?.initials || 'MA'}</div>
@@ -98,7 +103,7 @@ export const MobileShell = () => {
                   <LogOut size={16} />
                 </button>
               </div>
-            </motion.aside>
+            </m.aside>
           </>
         )}
       </AnimatePresence>

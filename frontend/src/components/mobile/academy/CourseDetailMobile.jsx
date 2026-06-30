@@ -14,6 +14,7 @@ import { localizedName } from '@/lib/content';
 export default function CourseDetailMobile() {
   const { communityId, courseId } = useParams();
   const { t, i18n } = useTranslation();
+  const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
   const { data: course, error: courseError } = useSWR(['course', courseId], () => api.course(courseId));
   if (courseError) {
     return (
@@ -23,7 +24,7 @@ export default function CourseDetailMobile() {
     );
   }
   if (!course) return <div className="p-4">{t('common.loading')}</div>;
-  const cc = colorFor(course.color);
+  const cc = colorFor(community?.color || course.color);
   const courseName = localizedCourseName(course, i18n.language);
   const illustrationSrc = courseIllustrationSrc(course);
 
@@ -47,10 +48,10 @@ export default function CourseDetailMobile() {
         )}
         <Link to={`/academy/communities/${communityId}/courses`} className="absolute top-3 left-3 z-20 w-9 h-9 bg-white rounded-lg flex items-center justify-center"><ChevronLeft size={18}/></Link>
         <Link
-          to={`/academy/communities/${communityId}/courses/${courseId}/edit`}
-          className="absolute top-3 right-3 z-20 px-3 py-1.5 bg-white rounded-lg text-xs font-semibold"
+          to={`/academy/communities/${communityId}/courses/${courseId}/builder`}
+          className="absolute top-3 right-3 z-20 px-3 py-1.5 bg-[var(--brand-pink)] text-white rounded-lg text-xs font-semibold"
         >
-          <Edit size={11} className="inline mr-1" /> {t('common.edit')}
+          <Edit size={11} className="inline mr-1" /> {t('common.manage')}
         </Link>
       </div>
 
@@ -86,15 +87,6 @@ export default function CourseDetailMobile() {
           </div>
         </div>
       </FadeIn>
-
-      <div className="px-4 mt-4">
-        <Link
-          to={`/academy/communities/${communityId}/courses/${courseId}/builder`}
-          className="btn-primary w-full !justify-center"
-        >
-          {t('course.openBuilder')}
-        </Link>
-      </div>
 
       <FadeIn delay={0.18} className="px-4 mt-6">
         <div className="flex items-center justify-between mb-3">

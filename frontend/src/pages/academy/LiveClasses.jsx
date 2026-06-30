@@ -167,7 +167,7 @@ export default function LiveClassesPage() {
   ];
 
   return (
-    <div className={isMobile ? 'px-4 py-5 pb-8' : 'p-8 max-w-[1200px] mx-auto'} data-testid="live-classes-page">
+    <div className={isMobile ? 'px-4 py-5 pb-8' : 'academy-page-wide'} data-testid="live-classes-page">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div>
           <h1 className={isMobile ? 'text-xl font-bold' : 'text-3xl font-bold mb-1'}>{t('live.title')}</h1>

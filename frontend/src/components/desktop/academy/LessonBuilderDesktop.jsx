@@ -45,14 +45,14 @@ export default function LessonBuilderDesktop() {
 
   if (error) {
     return (
-      <div className="p-8 max-w-7xl mx-auto">
+      <div className="academy-page max-w-full shell-lg:max-w-7xl">
         <p className="text-[var(--brand-pink)]">{error.message || t('common.noResults')}</p>
       </div>
     );
   }
 
   return (
-    <div className="p-8 max-w-7xl mx-auto" data-testid="lesson-builder-desktop">
+    <div className="academy-page max-w-full shell-lg:max-w-7xl" data-testid="lesson-builder-desktop">
       <div className="flex items-start justify-between mb-8">
         <div>
           <Breadcrumb
@@ -63,7 +63,7 @@ export default function LessonBuilderDesktop() {
               { label: t('lesson.breadcrumbAdd') },
             ]}
           />
-          <h2 className="text-3xl font-bold mt-4 mb-1">{t('lesson.builderTitle')}</h2>
+          <h2 className="academy-title mt-4 mb-1">{t('lesson.builderTitle')}</h2>
           <p className="text-[var(--ink-muted)]">{t('lesson.builderSubtitle')}</p>
           {feedbackText && (
             <p className="text-sm text-[var(--brand-sage)] mt-2 font-medium">{feedbackText}</p>

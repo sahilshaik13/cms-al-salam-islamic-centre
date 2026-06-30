@@ -37,7 +37,7 @@ export default function ChapterFormDesktop({
   courseId = '',
 }) {
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] gap-8 items-start">
+    <div className="academy-split">
       <FadeIn delay={0.05} className="min-w-0">
         <div className="card-soft p-6 space-y-5">
           <h2 className="font-bold text-base">{t('chapter.details')}</h2>

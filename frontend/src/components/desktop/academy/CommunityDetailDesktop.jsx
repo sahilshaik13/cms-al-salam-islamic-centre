@@ -5,7 +5,6 @@ import useSWR from 'swr';
 import { api } from '@/lib/api';
 import {
   Edit,
-  Image as ImageIcon,
   UserCheck,
   Link as LinkIcon,
   Copy,
@@ -57,10 +56,10 @@ const CourseTile = ({ c, communityId }) => {
         </div>
         <div className="flex items-center justify-end gap-2">
           <Link
-            to={`/academy/communities/${communityId}/courses/${c.id}/edit`}
+            to={`/academy/communities/${communityId}/courses/${c.id}/builder`}
             className="btn-outline-soft !py-2 !px-3 !text-xs"
           >
-            <Edit size={12} /> {t('common.edit')}
+            <Edit size={12} /> {t('common.manage')}
           </Link>
           <Link
             to={`/academy/communities/${communityId}/courses/${c.id}`}
@@ -104,12 +103,12 @@ export default function CommunityDetailDesktop() {
   const rangeStart = totalCourses === 0 ? 0 : pageStart + 1;
   const rangeEnd = Math.min(pageStart + COURSES_PAGE_SIZE, totalCourses);
 
-  if (!data) return <div className="p-8 text-[var(--ink-muted)]">{t('common.loading')}</div>;
+  if (!data) return <div className="academy-page-fluid text-[var(--ink-muted)]">{t('common.loading')}</div>;
   const cc = colorFor(data.color);
   const communityName = localizedCommunityName(data, i18n.language);
 
   return (
-    <div className="p-8" data-testid="community-detail-desktop">
+    <div className="academy-page-fluid" data-testid="community-detail-desktop">
       <div className="flex items-center justify-between gap-4 mb-6">
         <Breadcrumb
           items={[
@@ -128,20 +127,16 @@ export default function CommunityDetailDesktop() {
       {/* Hero */}
       <FadeIn delay={0.05}>
         <div className="card-soft overflow-hidden">
-          <CommunityDetailHero
-            communityId={data.id}
-            illustration={data.illustration}
-            color={data.color}
-          >
+          <CommunityDetailHero color={data.color}>
             <div className="flex items-start gap-5 min-w-0">
               <CommunityLogoBadge
-                communityId={data.id}
+                community={data}
                 accent={cc.accent}
                 size="detail"
                 className="shrink-0 shadow-sm"
               />
               <div className="min-w-0 pt-1">
-                <h2 className="text-left text-3xl font-bold text-[var(--ink)] mb-3 leading-tight">
+                <h2 className="text-left text-2xl shell-lg:text-3xl font-bold text-[var(--ink)] mb-2 shell-lg:mb-3 leading-tight">
                   {communityName}
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -165,29 +160,11 @@ export default function CommunityDetailDesktop() {
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
-              <Link to={`/academy/communities/${communityId}/edit`} className="btn-outline-soft !px-4 !py-2">
-                <Edit size={12} /> {t('common.edit')}
-              </Link>
               <Link to={`/academy/communities/${communityId}/builder`} className="btn-primary !px-4 !py-2">
-                {t('community.openBuilder')}
+                <Edit size={12} /> {t('common.manage')}
               </Link>
             </div>
           </CommunityDetailHero>
-
-          <div className="px-8 py-4 border-t border-[var(--outline)]/40 flex items-center justify-between bg-white">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded bg-[var(--surface-container)] flex items-center justify-center text-[var(--ink-soft)]">
-                <ImageIcon size={18} />
-              </div>
-              <div>
-                <div className="font-semibold text-sm">Community Banner / Logo</div>
-                <div className="text-xs text-[var(--ink-soft)]">Recommended size: 1600 x 400px</div>
-              </div>
-            </div>
-            <button type="button" className="btn-outline-soft !px-4 !py-2">
-              {t('community.changeImage')}
-            </button>
-          </div>
         </div>
       </FadeIn>
 
@@ -199,7 +176,7 @@ export default function CommunityDetailDesktop() {
 
       {/* Info cards */}
       <FadeIn delay={0.15}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 shell-lg:grid-cols-3 gap-4 shell-lg:gap-6 mt-6">
           <div className="card-soft p-6">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 rounded-full bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] flex items-center justify-center">
@@ -308,7 +285,7 @@ export default function CommunityDetailDesktop() {
               {coursePages.map((pageCourses, slideIndex) => (
                 <div
                   key={slideIndex}
-                  className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"
+                  className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 shell-lg:grid-cols-4 gap-4 shell-lg:gap-6"
                   aria-hidden={slideIndex + 1 !== currentPage}
                 >
                   {pageCourses.map((c) => (

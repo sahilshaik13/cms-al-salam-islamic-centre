@@ -242,9 +242,9 @@ export default function TestsListPage() {
   ];
 
   return (
-    <div className={isMobile ? 'px-4 py-5 pb-8' : 'p-8 max-w-[1200px] mx-auto'} data-testid="tests-list">
+    <div className={isMobile ? 'px-4 py-5 pb-8' : 'academy-page-wide'} data-testid="tests-list">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-        <h1 className={isMobile ? 'text-xl font-bold' : 'text-3xl font-bold'}>{t('tests.title')}</h1>
+        <h1 className={isMobile ? 'text-xl font-bold' : 'academy-title'}>{t('tests.title')}</h1>
         <Link to="/academy/tests/builder/new" className="btn-primary !text-xs shrink-0 self-start">
           <Plus size={14} /> {t('tests.createTest')}
         </Link>

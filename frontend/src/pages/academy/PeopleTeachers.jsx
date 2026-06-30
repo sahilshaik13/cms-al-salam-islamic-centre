@@ -81,7 +81,7 @@ export default function PeopleTeachersPage() {
         }
       />
 
-      <div className={isMobile ? 'px-4' : 'px-8'}>
+      <div className={isMobile ? 'px-4' : 'px-4 shell-lg:px-8'}>
         <div className="flex gap-3 items-center my-4 flex-wrap">
           <div className="relative flex-1 max-w-md">
             <Search

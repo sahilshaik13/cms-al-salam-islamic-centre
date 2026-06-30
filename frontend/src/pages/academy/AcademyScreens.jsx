@@ -1,4 +1,5 @@
 import React from 'react';
+import { Navigate, useParams } from 'react-router-dom';
 import { Adaptive } from '@/components/shared/Adaptive';
 import OverviewDesktop from '@/components/desktop/academy/OverviewDesktop';
 import OverviewMobile from '@/components/mobile/academy/OverviewMobile';
@@ -8,22 +9,16 @@ import CommunityDetailDesktop from '@/components/desktop/academy/CommunityDetail
 import CommunityDetailMobile from '@/components/mobile/academy/CommunityDetailMobile';
 import CommunityBuilderDesktop from '@/components/desktop/academy/CommunityBuilderDesktop';
 import CommunityBuilderMobile from '@/components/mobile/academy/CommunityBuilderMobile';
-import CommunityEditorDesktop from '@/components/desktop/academy/CommunityEditorDesktop';
-import CommunityEditorMobile from '@/components/mobile/academy/CommunityEditorMobile';
 import CourseListDesktop from '@/components/desktop/academy/CourseListDesktop';
 import CourseListMobile from '@/components/mobile/academy/CourseListMobile';
 import CourseDetailDesktop from '@/components/desktop/academy/CourseDetailDesktop';
 import CourseDetailMobile from '@/components/mobile/academy/CourseDetailMobile';
 import CourseBuilderDesktop from '@/components/desktop/academy/CourseBuilderDesktop';
 import CourseBuilderMobile from '@/components/mobile/academy/CourseBuilderMobile';
-import CourseEditorDesktop from '@/components/desktop/academy/CourseEditorDesktop';
-import CourseEditorMobile from '@/components/mobile/academy/CourseEditorMobile';
 import ChapterDetailDesktop from '@/components/desktop/academy/ChapterDetailDesktop';
 import ChapterDetailMobile from '@/components/mobile/academy/ChapterDetailMobile';
 import ChapterBuilderDesktop from '@/components/desktop/academy/ChapterBuilderDesktop';
 import ChapterBuilderMobile from '@/components/mobile/academy/ChapterBuilderMobile';
-import ChapterEditorDesktop from '@/components/desktop/academy/ChapterEditorDesktop';
-import ChapterEditorMobile from '@/components/mobile/academy/ChapterEditorMobile';
 import LessonEditorDesktop from '@/components/desktop/academy/LessonEditorDesktop';
 import LessonEditorMobile from '@/components/mobile/academy/LessonEditorMobile';
 import LessonBuilderDesktop from '@/components/desktop/academy/LessonBuilderDesktop';
@@ -46,9 +41,30 @@ export const CommunityBuilderPage = () => (
   <Adaptive desktop={<CommunityBuilderDesktop />} mobile={<CommunityBuilderMobile />} />
 );
 
-export const CommunityEditorPage = () => (
-  <Adaptive desktop={<CommunityEditorDesktop />} mobile={<CommunityEditorMobile />} />
-);
+export const CommunityEditorPage = () => {
+  const { communityId } = useParams();
+  return <Navigate to={`/academy/communities/${communityId}/builder`} replace />;
+};
+
+export const CourseEditorPage = () => {
+  const { communityId, courseId } = useParams();
+  return (
+    <Navigate
+      to={`/academy/communities/${communityId}/courses/${courseId}/builder`}
+      replace
+    />
+  );
+};
+
+export const ChapterEditorPage = () => {
+  const { communityId, courseId, chapterId } = useParams();
+  return (
+    <Navigate
+      to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/builder`}
+      replace
+    />
+  );
+};
 
 export const CourseListPage = () => (
   <Adaptive desktop={<CourseListDesktop />} mobile={<CourseListMobile />} />
@@ -62,20 +78,12 @@ export const CourseBuilderPage = () => (
   <Adaptive desktop={<CourseBuilderDesktop />} mobile={<CourseBuilderMobile />} />
 );
 
-export const CourseEditorPage = () => (
-  <Adaptive desktop={<CourseEditorDesktop />} mobile={<CourseEditorMobile />} />
-);
-
 export const ChapterDetailPage = () => (
   <Adaptive desktop={<ChapterDetailDesktop />} mobile={<ChapterDetailMobile />} />
 );
 
 export const ChapterBuilderPage = () => (
   <Adaptive desktop={<ChapterBuilderDesktop />} mobile={<ChapterBuilderMobile />} />
-);
-
-export const ChapterEditorPage = () => (
-  <Adaptive desktop={<ChapterEditorDesktop />} mobile={<ChapterEditorMobile />} />
 );
 
 export const LessonEditorPage = () => (

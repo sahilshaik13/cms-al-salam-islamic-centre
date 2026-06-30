@@ -198,7 +198,7 @@ export default function PendingGradingPage() {
   ];
 
   return (
-    <div className={isMobile ? 'px-4 py-5 pb-8' : 'p-8 max-w-[1200px] mx-auto'} data-testid="pending-grading">
+    <div className={isMobile ? 'px-4 py-5 pb-8' : 'academy-page-wide'} data-testid="pending-grading">
       {!isMobile && (
         <div className="mb-4">
           <Breadcrumb
@@ -211,7 +211,7 @@ export default function PendingGradingPage() {
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-        <h1 className={isMobile ? 'text-xl font-bold' : 'text-3xl font-bold'}>{t('grading.title')}</h1>
+        <h1 className={isMobile ? 'text-xl font-bold' : 'academy-title'}>{t('grading.title')}</h1>
         {!isMobile && (
           <button type="button" className="btn-outline-soft !text-xs shrink-0" onClick={handleExport}>
             <Upload size={14} /> {t('common.export')}

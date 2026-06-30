@@ -15,6 +15,7 @@ import {
 } from '@/lib/editorSession';
 import { hydrateMockStore, persistMockStore } from '@/lib/mockStoreSession';
 import { enrichStudent, enrichTeacher, enrichTeachersList } from '@/lib/peopleMetrics';
+import { normalizeThemeColor } from '@/lib/colors';
 import { enrichPayloadWithArabic } from '@/lib/contentTranslate';
 import {
   daysUntil,
@@ -562,6 +563,8 @@ export const mockApi = {
     const data = {
       ...translated,
       name: translated.name?.trim(),
+      color: normalizeThemeColor(translated.color),
+      logo: translated.logo || '',
       courses_count: translated.course_order?.length ?? 0,
       updated_at: new Date().toISOString(),
     };
@@ -585,6 +588,7 @@ export const mockApi = {
           language: data.language,
           gender: data.gender,
           color: data.color,
+          logo: data.logo,
           approval_required: data.approval_required,
           invite_link: data.invite_link,
           courses_count: data.courses_count,
@@ -626,7 +630,7 @@ export const mockApi = {
       courses_count: 0,
       approval_required: !!data.approval_required,
       invite_link: inviteLink,
-      illustration: '',
+      logo: data.logo || '',
     };
     store.communities.push(newCommunity);
     setCommunityDraft(newId, {
@@ -701,10 +705,13 @@ export const mockApi = {
     await delay();
     const status = action === 'publish' ? 'Published' : 'Draft';
     const translated = await enrichPayloadWithArabic(payload, 'course');
+    const community = store.communities.find((c) => c.id === communityId);
+    const inheritedColor = normalizeThemeColor(community?.color);
     const data = {
       ...translated,
       name: translated.name?.trim(),
       status,
+      color: inheritedColor,
       chapters_count: translated.chapter_order?.length ?? 0,
       updated_at: new Date().toISOString(),
     };

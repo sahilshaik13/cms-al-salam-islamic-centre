@@ -7,6 +7,7 @@ import { FadeIn } from '@/components/shared/PageTransition';
 import { localizedCourseName } from '@/lib/course';
 import { colorFor } from '@/lib/colors';
 import { useCommunityBuilder } from '@/hooks/useCommunityBuilder';
+import CommunityThemeSidebar from '@/components/shared/academy/CommunityThemeSidebar';
 
 export default function CommunityBuilderMobile() {
   const { communityId: communityIdParam } = useParams();
@@ -27,6 +28,7 @@ export default function CommunityBuilderMobile() {
     isNew,
     languageOptions,
     genderOptions,
+    colorOptions,
     communityId,
   } = useCommunityBuilder(communityIdParam);
 
@@ -62,9 +64,9 @@ export default function CommunityBuilderMobile() {
         <Link to={communityDetailLink} className="inline-flex items-center gap-1 text-sm text-[var(--brand-pink)] mb-2">
           <ChevronLeft size={14} /> {t('common.back')}
         </Link>
-        <h1 className="text-xl font-bold">{isNew ? t('community.addCommunityTitle') : t('community.builderTitle')}</h1>
+        <h1 className="text-xl font-bold">{isNew ? t('community.addCommunityTitle') : t('community.manageTitle')}</h1>
         <p className="text-xs text-[var(--ink-muted)]">
-          {isNew ? t('community.addCommunitySubtitle') : t('community.builderSubtitle')}
+          {isNew ? t('community.addCommunitySubtitle') : t('community.manageSubtitle')}
         </p>
         {feedbackText && (
           <p className="text-xs text-[var(--brand-sage)] mt-2 font-medium">{feedbackText}</p>
@@ -102,7 +104,34 @@ export default function CommunityBuilderMobile() {
               ))}
             </select>
           </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">{t('community.inviteLink')}</label>
+            <input
+              value={form.invite_link}
+              onChange={(e) => patchForm({ invite_link: e.target.value })}
+              className="input-field text-sm"
+              disabled={isLoading}
+            />
+          </div>
+          <label className="flex items-start gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.approval_required}
+              onChange={(e) => patchForm({ approval_required: e.target.checked })}
+              className="mt-0.5"
+              disabled={isLoading}
+            />
+            <span className="text-xs">{t('community.approval')}</span>
+          </label>
         </div>
+
+        <CommunityThemeSidebar
+          form={form}
+          patchForm={patchForm}
+          colorOptions={colorOptions}
+          isLoading={isLoading}
+          compact
+        />
 
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-sm">{t('community.coursesIn')} ({orderedCourses.length})</h3>
@@ -135,8 +164,8 @@ export default function CommunityBuilderMobile() {
                 </div>
                 {!isNew && (
                   <div className="flex gap-2 mt-3">
-                    <Link to={`/academy/communities/${communityId}/courses/${c.id}/edit`} className="btn-outline-soft flex-1 !py-2 !text-xs !justify-center">
-                      <Edit size={11} /> {t('common.edit')}
+                    <Link to={`/academy/communities/${communityId}/courses/${c.id}/builder`} className="btn-outline-soft flex-1 !py-2 !text-xs !justify-center">
+                      <Edit size={11} /> {t('common.manage')}
                     </Link>
                     <Link to={`/academy/communities/${communityId}/courses/${c.id}`} className="btn-primary flex-1 !py-2 !text-xs !justify-center">
                       {t('common.open')} <ArrowRight size={11} />

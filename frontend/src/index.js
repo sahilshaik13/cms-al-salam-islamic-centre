@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LangProvider } from '@/contexts/LangContext';
 import { ViewportProvider } from '@/contexts/ViewportContext';
+import { MotionProvider } from '@/components/shared/MotionProvider';
 import '@/index.css';
 import App from '@/App';
 
@@ -23,7 +24,9 @@ root.render(
       <LangProvider>
         <AuthProvider>
           <ViewportProvider>
-            <App />
+            <MotionProvider>
+              <App />
+            </MotionProvider>
           </ViewportProvider>
         </AuthProvider>
       </LangProvider>

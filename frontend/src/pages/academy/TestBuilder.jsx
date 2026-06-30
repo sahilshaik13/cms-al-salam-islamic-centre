@@ -87,14 +87,14 @@ export default function TestBuilderPage() {
 
   if (error) {
     return (
-      <div className={isMobile ? 'px-4 py-6' : 'p-8 max-w-6xl mx-auto'}>
+      <div className={isMobile ? 'px-4 py-6' : 'academy-page'}>
         <p className="text-[var(--brand-pink)]">{error.message || t('common.noResults')}</p>
       </div>
     );
   }
 
   return (
-    <div className={isMobile ? 'pb-6' : 'p-8 max-w-6xl mx-auto'} data-testid="test-builder">
+    <div className={isMobile ? 'pb-6' : 'academy-page'} data-testid="test-builder">
       <div className={`flex justify-between items-start mb-6 ${isMobile ? 'px-4 pt-4' : ''}`}>
         <div>
           <h1 className={isMobile ? 'text-lg font-bold' : 'text-2xl font-bold mb-1'}>
@@ -124,7 +124,7 @@ export default function TestBuilderPage() {
         </div>
       </div>
 
-      <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${isMobile ? 'px-4' : ''}`}>
+      <div className={`grid grid-cols-1 shell-lg:grid-cols-3 gap-4 shell-lg:gap-6 ${isMobile ? 'px-4' : ''}`}>
         <FadeIn delay={0.05} className="lg:col-span-2 space-y-5">
           <div className="card-soft p-5">
             <label className="block text-sm font-semibold mb-1">

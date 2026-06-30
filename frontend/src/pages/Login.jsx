@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useAppNavigate } from '@/hooks/useAppNavigate';
 import { useTranslation } from 'react-i18next';
 import { User, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,7 +11,7 @@ import { LoginLogo } from '@/components/login/LoginLogo';
 export default function LoginPage() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   const { login } = useAuth();
   const [show, setShow] = useState(false);
   const [identifier, setIdentifier] = useState('');

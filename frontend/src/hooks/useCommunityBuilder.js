@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
+import { THEME_OPTIONS } from '@/lib/colors';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
 
 const LANGUAGE_OPTIONS = ['English', 'Hindi / Urdu', 'Arabic'];
 const GENDER_OPTIONS = ['Mixed', 'Women Only', 'Men Only'];
-const COLOR_OPTIONS = ['green', 'pink', 'blue', 'orange'];
 
 function communityToForm(community) {
   return {
@@ -16,6 +16,7 @@ function communityToForm(community) {
     language: community.language || 'English',
     gender: community.gender || 'Mixed',
     color: community.color || 'green',
+    logo: community.logo || '',
     approval_required: !!community.approval_required,
     invite_link: community.invite_link || '',
     course_order: (community.courses || []).map((c) => c.id),
@@ -41,6 +42,7 @@ export function useCommunityBuilder(communityIdProp) {
     language: 'English',
     gender: 'Mixed',
     color: 'green',
+    logo: '',
     approval_required: false,
     invite_link: '',
     course_order: [],
@@ -70,6 +72,7 @@ export function useCommunityBuilder(communityIdProp) {
       language: 'English',
       gender: 'Mixed',
       color: 'green',
+      logo: '',
       approval_required: false,
       invite_link: '',
       course_order: [],
@@ -186,7 +189,7 @@ export function useCommunityBuilder(communityIdProp) {
     isNew,
     languageOptions: LANGUAGE_OPTIONS,
     genderOptions: GENDER_OPTIONS,
-    colorOptions: COLOR_OPTIONS,
+    colorOptions: THEME_OPTIONS,
     communityId,
   };
 }

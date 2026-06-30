@@ -1,12 +1,15 @@
-import React from 'react';
-import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
+import React, { Suspense } from 'react';
+import { useLocation, Outlet } from 'react-router-dom';
 import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
+import { AppLink } from '@/components/shared/AppLink';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLang } from '@/contexts/LangContext';
 import { PageTransition } from '@/components/shared/PageTransition';
+import { PageLoader } from '@/components/shared/PageLoader';
+import { useAppNavigate } from '@/hooks/useAppNavigate';
 
 const NAV = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
@@ -19,7 +22,7 @@ const NAV = [
 
 export const DesktopShell = () => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useAppNavigate();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { dir } = useLang();
@@ -35,14 +38,14 @@ export const DesktopShell = () => {
       data-testid="desktop-shell"
     >
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 flex flex-col bg-white border-r border-[var(--outline)]/40">
-        <div className="px-6 pt-6 pb-0 mb-8">
-          <LoginLogo className="max-w-[190px]" />
+      <aside className="desktop-sidebar w-[13.25rem] shell-lg:w-64 shrink-0 flex flex-col bg-white border-r border-[var(--outline)]/40">
+        <div className="px-4 shell-lg:px-6 pt-5 shell-lg:pt-6 pb-0 mb-6 shell-lg:mb-8">
+          <LoginLogo className="max-w-[9.5rem] shell-lg:max-w-[190px]" />
         </div>
 
-        <nav className="px-4 flex-1 space-y-1">
+        <nav className="px-3 shell-lg:px-4 flex-1 space-y-1">
           {NAV.map((item) => (
-            <Link
+            <AppLink
               key={item.key}
               to={item.to}
               data-testid={`nav-${item.key}`}
@@ -50,7 +53,7 @@ export const DesktopShell = () => {
             >
               <item.icon size={18} />
               <span>{t(`nav.${item.key}`)}</span>
-            </Link>
+            </AppLink>
           ))}
         </nav>
 
@@ -76,7 +79,7 @@ export const DesktopShell = () => {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[var(--surface)]">
-        <header className="h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white flex items-center justify-end px-8 gap-4">
+        <header className="h-12 shell-lg:h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white flex items-center justify-end px-4 shell-lg:px-8 gap-3 shell-lg:gap-4">
           <LanguageToggle compact />
           <button
             type="button"
@@ -91,9 +94,11 @@ export const DesktopShell = () => {
           </button>
         </header>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden" data-scroll-root>
           <PageTransition>
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </PageTransition>
         </main>
       </div>

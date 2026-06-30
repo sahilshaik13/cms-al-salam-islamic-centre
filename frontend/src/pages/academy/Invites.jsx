@@ -337,7 +337,7 @@ const InvitesPage = ({ type }) => {
         }
       />
 
-      <div className={`flex gap-6 ${isMobile ? 'flex-col px-4 pb-4' : 'px-8 pb-8'}`}>
+      <div className={`flex gap-4 shell-lg:gap-6 ${isMobile ? 'flex-col px-4 pb-4' : 'px-4 shell-lg:px-8 pb-6 shell-lg:pb-8'}`}>
         <FadeIn
           delay={0.05}
           id="invite-form"

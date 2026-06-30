@@ -29,12 +29,12 @@ export default function ChapterDetailDesktop() {
 
   if (chapterError) {
     return (
-      <div className="p-8">
+      <div className="academy-page-fluid">
         <p className="text-[var(--brand-pink)]">{chapterError.message || t('common.noResults')}</p>
       </div>
     );
   }
-  if (!chapter || !course) return <div className="p-8">{t('common.loading')}</div>;
+  if (!chapter || !course) return <div className="academy-page-fluid">{t('common.loading')}</div>;
 
   const cc = colorFor(chapter.color);
   const courseName = localizedCourseName(course, i18n.language);
@@ -46,7 +46,7 @@ export default function ChapterDetailDesktop() {
   const teacherColor = course.teacher?.avatar_color || 'green';
 
   return (
-    <div className="p-8 max-w-6xl mx-auto" data-testid="chapter-detail-desktop">
+    <div className="academy-page" data-testid="chapter-detail-desktop">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <Breadcrumb
           items={[
@@ -58,16 +58,10 @@ export default function ChapterDetailDesktop() {
         />
         <div className="flex gap-3 shrink-0 flex-wrap">
           <Link
-            to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/edit`}
-            className="btn-outline-soft"
-          >
-            <Edit size={16} /> {t('common.edit')}
-          </Link>
-          <Link
             to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/builder`}
             className="btn-primary"
           >
-            {t('chapter.openBuilder')}
+            <Edit size={16} /> {t('common.manage')}
           </Link>
         </div>
       </div>
@@ -81,7 +75,7 @@ export default function ChapterDetailDesktop() {
             <BookOpen size={36} />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-bold mb-2 break-words">
+            <h1 className="academy-title mb-2 break-words">
               {t('chapter.pageTitle', { name: chapterName })}
             </h1>
             <p className="text-[var(--ink-muted)] text-base mb-4 max-w-2xl">{chapterDesc}</p>
@@ -100,7 +94,7 @@ export default function ChapterDetailDesktop() {
         </div>
       </FadeIn>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] gap-8 items-start">
+      <div className="academy-split">
         <FadeIn delay={0.12} className="min-w-0">
           <div className="card-soft overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--outline)]/40 bg-white">

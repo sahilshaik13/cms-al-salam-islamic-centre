@@ -258,7 +258,7 @@ export default function MediaPickerPage() {
   const courseName = course ? localizedCourseName(course, i18n.language) : t('common.loading');
 
   return (
-    <div className={isMobile ? 'px-4 py-5 pb-24' : 'p-8 max-w-[1400px] mx-auto'} data-testid="media-picker">
+    <div className={isMobile ? 'px-4 py-5 pb-24' : 'academy-page-wide shell-lg:max-w-[1400px]'} data-testid="media-picker">
       {!isMobile && (
         <Breadcrumb
           items={[
@@ -275,7 +275,7 @@ export default function MediaPickerPage() {
 
       <div className={`flex justify-between items-start gap-4 ${isMobile ? 'mt-2' : 'mt-6'} mb-6`}>
         <div>
-          <h1 className={`font-bold ${isMobile ? 'text-xl' : 'text-3xl'} mb-1`}>{t('media.title')}</h1>
+          <h1 className={`font-bold ${isMobile ? 'text-xl' : 'academy-title'} mb-1`}>{t('media.title')}</h1>
           <p className={`text-[var(--ink-muted)] ${isMobile ? 'text-xs' : 'text-sm'}`}>
             {t('media.subtitle')}
           </p>
@@ -338,7 +338,7 @@ export default function MediaPickerPage() {
             </div>
           </div>
 
-          <FadeIn delay={0.08} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+          <FadeIn delay={0.08} className="grid grid-cols-1 sm:grid-cols-2 shell-lg:grid-cols-3 2xl:grid-cols-4 gap-4">
             {filtered.map((m) => (
               <MediaCard
                 key={m.id}

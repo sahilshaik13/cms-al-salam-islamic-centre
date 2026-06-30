@@ -213,12 +213,12 @@ export default function SettingsPage() {
 
   return (
     <div
-      className={isMobile ? 'px-4 py-5 pb-24' : 'p-8 max-w-[1200px] mx-auto'}
+      className={isMobile ? 'px-4 py-5 pb-24' : 'academy-page-wide'}
       data-testid="settings-page"
     >
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className={isMobile ? 'text-xl font-bold mb-1' : 'text-3xl font-bold mb-1'}>
+          <h1 className={isMobile ? 'text-xl font-bold mb-1' : 'academy-title mb-1'}>
             {t('settings.title')}
           </h1>
           <p className="text-sm text-[var(--ink-muted)]">{t('settings.subtitle')}</p>
@@ -234,7 +234,7 @@ export default function SettingsPage() {
       </div>
 
       <FadeIn>
-        <div className={`grid gap-5 mb-5 ${isMobile ? 'grid-cols-1' : 'grid-cols-3'}`}>
+        <div className={`grid gap-4 shell-lg:gap-5 mb-5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 shell-lg:grid-cols-3'}`}>
           <SettingsCard
             icon={SettingsIcon}
             iconBg="#4CAF50"
@@ -392,13 +392,13 @@ export default function SettingsPage() {
           </SettingsCard>
         </div>
 
-        <div className={`grid gap-5 mb-6 ${isMobile ? 'grid-cols-1' : 'grid-cols-5'}`}>
+        <div className={`grid gap-4 shell-lg:gap-5 mb-6 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 shell-lg:grid-cols-5'}`}>
           <SettingsCard
             icon={Link2}
             iconBg="#009688"
             iconColor="#00796B"
             title={t('settings.integrationStatus')}
-            className={isMobile ? '' : 'col-span-2'}
+            className={isMobile ? '' : 'shell-lg:col-span-2'}
           >
             <div>
               {(data.integrations || []).map((item) => (
@@ -416,7 +416,7 @@ export default function SettingsPage() {
             iconBg="#F44336"
             iconColor="#C62828"
             title={t('settings.recentFailures')}
-            className={isMobile ? '' : 'col-span-3'}
+            className={isMobile ? '' : 'md:col-span-2 shell-lg:col-span-3'}
             headerAction={
               <button
                 type="button"

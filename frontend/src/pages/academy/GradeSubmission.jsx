@@ -464,7 +464,7 @@ export default function GradeSubmissionPage() {
   if (!sub) return <div className="p-4">{t('common.loading')}</div>;
 
   return (
-    <div className={isMobile ? 'px-4 py-5 pb-24' : 'p-8 max-w-[1200px] mx-auto'} data-testid="grade-submission">
+    <div className={isMobile ? 'px-4 py-5 pb-24' : 'academy-page-wide'} data-testid="grade-submission">
       {!isMobile && (
         <div className="mb-4">
           <Breadcrumb
@@ -479,7 +479,7 @@ export default function GradeSubmissionPage() {
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
-        <h1 className={isMobile ? 'text-xl font-bold' : 'text-3xl font-bold'}>
+        <h1 className={isMobile ? 'text-xl font-bold' : 'academy-title'}>
           {t('grading.gradeSubmission')}
         </h1>
         {!isGraded && (
@@ -557,7 +557,7 @@ export default function GradeSubmissionPage() {
           </div>
         </div>
 
-        <div className={`grid gap-6 ${isMobile ? 'grid-cols-1' : 'grid-cols-3'}`}>
+        <div className={`grid gap-4 shell-lg:gap-6 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 shell-lg:grid-cols-3'}`}>
           <div className={isMobile ? 'space-y-4' : 'col-span-2 space-y-4'}>
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-base">{t('grading.studentAnswers')}</h2>

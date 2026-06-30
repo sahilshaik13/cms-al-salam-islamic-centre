@@ -247,7 +247,7 @@ export default function LiveClassDetailPage() {
   const pageTitle = isNew ? t('live.schedule') : form.title || t('live.detailTitle');
 
   return (
-    <div className={isMobile ? 'pb-8' : 'p-8 max-w-[1200px] mx-auto'} data-testid="live-class-detail">
+    <div className={isMobile ? 'pb-8' : 'academy-page-wide'} data-testid="live-class-detail">
       {!isMobile && (
         <Breadcrumb
           items={[
@@ -259,7 +259,7 @@ export default function LiveClassDetailPage() {
 
       <div className={`flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6 ${isMobile ? 'px-4 pt-4' : 'mt-4'}`}>
         <div>
-          <h1 className="text-2xl lg:text-3xl font-bold">{t('live.detailTitle')}</h1>
+          <h1 className="text-xl shell-lg:text-2xl lg:text-3xl font-bold">{t('live.detailTitle')}</h1>
           <div className="flex flex-wrap items-center gap-2 mt-3">
             {['Scheduled', 'Live', 'Completed'].map((st) => (
               <span
@@ -294,7 +294,7 @@ export default function LiveClassDetailPage() {
         </div>
       </div>
 
-      <div className={`grid grid-cols-1 xl:grid-cols-3 gap-6 ${isMobile ? 'px-4' : ''}`}>
+      <div className={`grid grid-cols-1 shell-lg:grid-cols-3 gap-4 shell-lg:gap-6 ${isMobile ? 'px-4' : ''}`}>
         <FadeIn delay={0.05} className="xl:col-span-2 space-y-5">
           <div className="card-soft p-6">
             <SectionHeader icon={Calendar} title={`1. ${t('live.classInfo')}`} color="var(--brand-pink)" />

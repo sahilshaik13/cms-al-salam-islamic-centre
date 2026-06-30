@@ -45,18 +45,12 @@ export default function ChapterDetailMobile() {
         </div>
       </div>
 
-      <div className="px-4 mt-4 flex gap-2">
-        <Link
-          to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/edit`}
-          className="btn-outline-soft flex-1 !justify-center"
-        >
-          <Edit size={14} /> {t('common.edit')}
-        </Link>
+      <div className="px-4 mt-4">
         <Link
           to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}/builder`}
-          className="btn-primary flex-1 !justify-center"
+          className="btn-primary w-full !justify-center"
         >
-          {t('chapter.openBuilder')}
+          <Edit size={14} /> {t('common.manage')}
         </Link>
       </div>
 

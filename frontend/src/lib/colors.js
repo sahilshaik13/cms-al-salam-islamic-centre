@@ -1,3 +1,26 @@
+/** Staff-selectable community themes (color drives banner + accents). */
+export const THEME_OPTIONS = ['green', 'pink', 'blue', 'orange'];
+
+const THEME_ALIASES = {
+  teal: 'blue',
+  purple: 'pink',
+  peach: 'orange',
+};
+
+export const THEME_BACKGROUNDS = {
+  green: '#f1f5e8',
+  pink: '#faf0f4',
+  blue: '#eef6fb',
+  orange: '#fdf4ed',
+};
+
+export function normalizeThemeColor(color) {
+  if (!color) return 'green';
+  const key = String(color).toLowerCase();
+  if (THEME_OPTIONS.includes(key)) return key;
+  return THEME_ALIASES[key] || 'green';
+}
+
 // Mock helpers used in UI for demo-only structures not stored in MongoDB
 export const COMMUNITY_COLORS = {
   green:  { bg: 'bg-[var(--brand-sage-soft)]', text: 'text-[var(--brand-sage)]', tint: 'bg-[var(--brand-sage-tint)]', accent: '#54643B', soft: '#DAECB8' },
@@ -8,7 +31,8 @@ export const COMMUNITY_COLORS = {
   purple: { bg: 'bg-[var(--accent-purple-soft)]', text: 'text-[var(--accent-purple)]', tint: 'bg-[var(--accent-purple-soft)]', accent: '#9C27B0', soft: '#F3D5F6' },
 };
 
-export const colorFor = (key) => COMMUNITY_COLORS[key] || COMMUNITY_COLORS.green;
+export const colorFor = (key) =>
+  COMMUNITY_COLORS[normalizeThemeColor(key)] || COMMUNITY_COLORS.green;
 
 export const STATUS_PILL = {
   Active:      'pill-success',

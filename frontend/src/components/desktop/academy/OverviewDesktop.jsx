@@ -51,13 +51,13 @@ export default function OverviewDesktop() {
   ];
 
   return (
-    <div className="p-8" data-testid="overview-desktop">
+    <div className="academy-page-fluid" data-testid="overview-desktop">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="font-display font-bold text-2xl tracking-[0.18em] uppercase text-[var(--ink)]" data-testid="overview-title">
+      <div className="flex flex-col gap-4 shell-lg:flex-row shell-lg:items-center shell-lg:justify-between mb-6 shell-lg:mb-8">
+        <h1 className="font-display font-bold text-xl shell-lg:text-2xl tracking-[0.12em] shell-lg:tracking-[0.18em] uppercase text-[var(--ink)]" data-testid="overview-title">
           {t('overview.title')}
         </h1>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 shell-lg:gap-3">
           <button
             type="button"
             className="flex items-center gap-2 bg-white border border-[var(--outline)]/60 rounded-xl px-4 py-2 text-sm text-[var(--ink-muted)] hover:bg-[var(--surface-container)] transition-colors"
@@ -74,7 +74,7 @@ export default function OverviewDesktop() {
       </div>
 
       {/* KPI cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-6 items-stretch">
+      <div className="grid grid-cols-1 sm:grid-cols-2 shell-lg:grid-cols-4 gap-4 shell-lg:gap-6 mb-6 items-stretch">
         {cards.map((c, i) => {
           const cfg = OVERVIEW_STAT_CONFIG.find((s) => s.key === c.key);
           return (
@@ -86,8 +86,8 @@ export default function OverviewDesktop() {
       </div>
 
       {/* Charts + Recent Failures */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
-        <FadeIn delay={0.25} className="overview-card p-6 xl:col-span-6 flex flex-col">
+      <div className="grid grid-cols-1 shell-lg:grid-cols-12 gap-4 shell-lg:gap-6 mb-6">
+        <FadeIn delay={0.25} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-6 flex flex-col">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-semibold text-[var(--ink)]">{t('overview.studentProgress')}</h3>
             <button
@@ -121,7 +121,7 @@ export default function OverviewDesktop() {
           </ChartContainer>
         </FadeIn>
 
-        <FadeIn delay={0.32} className="overview-card p-6 xl:col-span-3 flex flex-col">
+        <FadeIn delay={0.32} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-3 flex flex-col">
           <h3 className="font-semibold text-[var(--ink)] mb-6">{t('overview.courseCompletion')}</h3>
           <div className="relative">
             <ChartContainer height={250}>
@@ -142,13 +142,13 @@ export default function OverviewDesktop() {
               </PieChart>
             </ChartContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-3xl font-bold text-[var(--ink)]">{stats.completion_pct}%</span>
+              <span className="academy-title text-[var(--ink)]">{stats.completion_pct}%</span>
               <span className="text-xs text-[var(--ink-muted)] font-medium">Completed</span>
             </div>
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.36} className="overview-card p-6 xl:col-span-3 flex flex-col">
+        <FadeIn delay={0.36} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-3 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-[var(--ink)]">{t('overview.recentFailures')}</h3>
             <a href="#failures" className="text-xs font-semibold text-[#e87c80] hover:text-[var(--brand-pink)] inline-flex items-center gap-1 transition-colors">
@@ -173,7 +173,7 @@ export default function OverviewDesktop() {
       </div>
 
       {/* Quick Links + Recent Activity */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 shell-lg:grid-cols-2 gap-4 shell-lg:gap-6">
         <FadeIn delay={0.38} className="overview-card p-6">
           <h3 className="font-semibold text-[var(--ink)] mb-6">{t('overview.quickLinks')}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

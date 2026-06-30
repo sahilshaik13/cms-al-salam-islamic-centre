@@ -53,18 +53,18 @@ export default function ChapterEditorDesktop() {
 
   if (error) {
     return (
-      <div className="p-8 max-w-6xl mx-auto">
+      <div className="academy-page">
         <p className="text-[var(--brand-pink)]">{error.message || t('common.noResults')}</p>
       </div>
     );
   }
 
   if (isLoading && !form.name) {
-    return <div className="p-8 max-w-6xl mx-auto">{t('common.loading')}</div>;
+    return <div className="academy-page">{t('common.loading')}</div>;
   }
 
   return (
-    <div className="p-8 max-w-6xl mx-auto" data-testid="chapter-editor-desktop">
+    <div className="academy-page" data-testid="chapter-editor-desktop">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
           <Breadcrumb
@@ -76,7 +76,7 @@ export default function ChapterEditorDesktop() {
               { label: t('chapter.editBreadcrumb') },
             ]}
           />
-          <h1 className="text-3xl font-bold mt-4 mb-1">{t('chapter.editTitle')}</h1>
+          <h1 className="academy-title mt-4 mb-1">{t('chapter.editTitle')}</h1>
           <p className="text-[var(--ink-muted)]">{t('chapter.editSubtitle')}</p>
           {feedbackText && (
             <p className="text-sm text-[var(--brand-sage)] mt-2 font-medium">{feedbackText}</p>

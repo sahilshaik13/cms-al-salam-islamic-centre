@@ -81,18 +81,18 @@ export default function CourseBuilderDesktop() {
 
   if (error && !isLoading) {
     return (
-      <div className="p-8 max-w-6xl mx-auto">
+      <div className="academy-page">
         <p className="text-[var(--brand-pink)]">{error.message || t('common.noResults')}</p>
       </div>
     );
   }
 
   if (isLoading && !context && !form.name) {
-    return <div className="p-8 max-w-6xl mx-auto">{t('common.loading')}</div>;
+    return <div className="academy-page">{t('common.loading')}</div>;
   }
 
   return (
-    <div className="p-8 max-w-6xl mx-auto" data-testid="course-builder-desktop">
+    <div className="academy-page" data-testid="course-builder-desktop">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
           <Breadcrumb
@@ -108,7 +108,7 @@ export default function CourseBuilderDesktop() {
                   ]),
             ]}
           />
-          <h1 className="text-3xl font-bold mt-4 mb-1">
+          <h1 className="academy-title mt-4 mb-1">
             {isNew ? t('course.addCourseTitle') : t('course.builderTitle')}
           </h1>
           <p className="text-[var(--ink-muted)]">
@@ -142,7 +142,7 @@ export default function CourseBuilderDesktop() {
         {t('course.contentOptionalHint')}
       </p>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] gap-8 items-start">
+      <div className="academy-split">
         <div className="min-w-0 space-y-6">
           <FadeIn delay={0.05}>
             <div className="card-soft p-6 space-y-5">
@@ -291,7 +291,7 @@ export default function CourseBuilderDesktop() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto">
                         <Link
-                          to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}/edit`}
+                          to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}/builder`}
                           className="btn-outline-soft !py-1.5 !px-3 !text-xs"
                         >
                           <Edit size={11} /> {t('common.edit')}
@@ -329,26 +329,6 @@ export default function CourseBuilderDesktop() {
         </div>
 
         <FadeIn delay={0.15} className="min-w-0 space-y-5">
-          <div className="card-soft p-5">
-            <h3 className="font-bold text-base mb-4">{t('course.colorLabel')}</h3>
-            <div className="flex flex-wrap gap-3">
-              {colorOptions.map((color) => {
-                const cc = colorFor(color);
-                return (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => patchForm({ color })}
-                    className={`w-10 h-10 rounded-full border-2 transition-all ${
-                      form.color === color ? 'border-[var(--brand-pink)] scale-110' : 'border-transparent'
-                    }`}
-                    style={{ background: cc.soft, boxShadow: `inset 0 0 0 2px ${cc.accent}44` }}
-                    aria-label={color}
-                  />
-                );
-              })}
-            </div>
-          </div>
           <div className="card-soft p-5">
             <div className="flex items-center gap-2 text-sm text-[var(--ink-muted)]">
               <BookOpen size={14} className="text-[var(--brand-sage)]" />
