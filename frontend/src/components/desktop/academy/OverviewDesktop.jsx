@@ -63,7 +63,7 @@ export default function OverviewDesktop() {
             className="flex items-center gap-2 bg-white border border-[var(--outline)]/60 rounded-xl px-4 py-2 text-sm text-[var(--ink-muted)] hover:bg-[var(--surface-container)] transition-colors"
           >
             <Calendar size={14} />
-            <span className="font-medium">May 12 â€“ May 18, 2025</span>
+            <span className="font-medium">May 12 - May 18, 2025</span>
             <ChevronDown size={12} className="opacity-60" />
           </button>
           <button type="button" className="btn-export">

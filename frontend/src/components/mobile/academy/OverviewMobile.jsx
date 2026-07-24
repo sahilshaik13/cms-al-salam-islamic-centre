@@ -24,7 +24,7 @@ export default function OverviewMobile() {
     <div className="px-4 py-5" data-testid="overview-mobile">
       <h1 className="font-display font-bold text-xl tracking-[0.15em] uppercase mb-1">{t('overview.title')}</h1>
       <div className="text-xs text-[var(--ink-muted)] flex items-center gap-1 mb-5">
-        <Calendar size={12} /> May 12 â€“ May 18, 2025
+        <Calendar size={12} /> May 12 - May 18, 2025
       </div>
 
       <div className="grid grid-cols-2 gap-3 mb-5 items-stretch">
