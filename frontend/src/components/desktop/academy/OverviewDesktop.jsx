@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Calendar,
@@ -63,7 +63,7 @@ export default function OverviewDesktop() {
             className="flex items-center gap-2 bg-white border border-[var(--outline)]/60 rounded-xl px-4 py-2 text-sm text-[var(--ink-muted)] hover:bg-[var(--surface-container)] transition-colors"
           >
             <Calendar size={14} />
-            <span className="font-medium">May 12 – May 18, 2025</span>
+            <span className="font-medium">May 12 â€“ May 18, 2025</span>
             <ChevronDown size={12} className="opacity-60" />
           </button>
           <button type="button" className="btn-export">
@@ -78,7 +78,7 @@ export default function OverviewDesktop() {
         {cards.map((c, i) => {
           const cfg = OVERVIEW_STAT_CONFIG.find((s) => s.key === c.key);
           return (
-            <FadeIn key={c.key} delay={i * 0.06} className="h-full">
+            <FadeIn key={c.key} delay={0} className="h-full">
               <OverviewKpiCard cfg={cfg} label={c.label} value={c.value} delta={c.delta} cta={c.cta} />
             </FadeIn>
           );
@@ -87,7 +87,7 @@ export default function OverviewDesktop() {
 
       {/* Charts + Recent Failures */}
       <div className="grid grid-cols-1 shell-lg:grid-cols-12 gap-4 shell-lg:gap-6 mb-6">
-        <FadeIn delay={0.25} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-6 flex flex-col">
+        <FadeIn delay={0} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-6 flex flex-col">
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-semibold text-[var(--ink)]">{t('overview.studentProgress')}</h3>
             <button
@@ -121,7 +121,7 @@ export default function OverviewDesktop() {
           </ChartContainer>
         </FadeIn>
 
-        <FadeIn delay={0.32} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-3 flex flex-col">
+        <FadeIn delay={0} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-3 flex flex-col">
           <h3 className="font-semibold text-[var(--ink)] mb-6">{t('overview.courseCompletion')}</h3>
           <div className="relative">
             <ChartContainer height={250}>
@@ -148,7 +148,7 @@ export default function OverviewDesktop() {
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.36} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-3 flex flex-col">
+        <FadeIn delay={0} className="overview-card p-5 shell-lg:p-6 shell-lg:col-span-3 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-[var(--ink)]">{t('overview.recentFailures')}</h3>
             <a href="#failures" className="text-xs font-semibold text-[#e87c80] hover:text-[var(--brand-pink)] inline-flex items-center gap-1 transition-colors">
@@ -174,7 +174,7 @@ export default function OverviewDesktop() {
 
       {/* Quick Links + Recent Activity */}
       <div className="grid grid-cols-1 shell-lg:grid-cols-2 gap-4 shell-lg:gap-6">
-        <FadeIn delay={0.38} className="overview-card p-6">
+        <FadeIn delay={0} className="overview-card p-6">
           <h3 className="font-semibold text-[var(--ink)] mb-6">{t('overview.quickLinks')}</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Link
@@ -208,7 +208,7 @@ export default function OverviewDesktop() {
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.45} className="overview-card p-6 flex flex-col">
+        <FadeIn delay={0} className="overview-card p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-[var(--ink)]">{t('overview.recentActivity')}</h3>
             <a href="#activity" className="text-xs font-semibold text-[#e87c80] hover:text-[var(--brand-pink)] inline-flex items-center gap-1 transition-colors">
