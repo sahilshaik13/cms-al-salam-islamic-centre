@@ -40,7 +40,7 @@ function ActivityIcon({ type }) {
 
 export default function OverviewDesktop() {
   const { t } = useTranslation();
-  const { data } = useSWR('overview', api.overviewStats);
+  const { data, isLoading } = useSWR('overview', api.overviewStats);
   const stats = data || {};
 
   const cards = [
@@ -49,6 +49,24 @@ export default function OverviewDesktop() {
     { value: stats.pending_grading, label: t('overview.pendingGrading'), delta: t('overview.needsReview'), key: 'pendingGrading', cta: { to: '/academy/tests/pending', label: t('overview.reviewNow') } },
     { value: stats.upcoming_classes, label: t('overview.upcomingClasses'), delta: t('overview.next7Days'), key: 'upcomingClasses' },
   ];
+
+  if (isLoading && !data) {
+    return (
+      <div className="academy-page-fluid animate-pulse" data-testid="overview-desktop-skeleton" aria-hidden="true">
+        <div className="h-8 w-64 bg-[var(--outline)]/40 rounded mb-8" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 shell-lg:grid-cols-4 gap-4 shell-lg:gap-6 mb-6">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="overview-card h-28 bg-white/80" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 shell-lg:grid-cols-12 gap-4">
+          <div className="overview-card shell-lg:col-span-6 h-64" />
+          <div className="overview-card shell-lg:col-span-3 h-64" />
+          <div className="overview-card shell-lg:col-span-3 h-64" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="academy-page-fluid" data-testid="overview-desktop">
