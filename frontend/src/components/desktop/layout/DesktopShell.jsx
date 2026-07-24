@@ -1,10 +1,11 @@
 import React, { Suspense } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
-import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, ChevronDown } from 'lucide-react';
+import { LayoutGrid, BookOpen, Video, ClipboardCheck, ChevronDown, Clapperboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
 import { AppLink } from '@/components/shared/AppLink';
+import { BrandAtmosphere } from '@/components/shared/BrandAtmosphere';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLang } from '@/contexts/LangContext';
 import { PageTransition } from '@/components/shared/PageTransition';
@@ -14,10 +15,9 @@ import { useAppNavigate } from '@/hooks/useAppNavigate';
 const NAV = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
   { to: '/academy/communities', icon: BookOpen, key: 'communities' },
-  { to: '/academy/people', icon: Users, key: 'people' },
   { to: '/academy/live', icon: Video, key: 'liveClasses' },
+  { to: '/academy/stream', icon: Clapperboard, key: 'stream' },
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
-  { to: '/academy/settings', icon: Settings, key: 'settings' },
 ];
 
 export const DesktopShell = () => {
@@ -34,16 +34,16 @@ export const DesktopShell = () => {
     <div
       dir={dir}
       lang={isAr ? 'ar' : 'en'}
-      className="flex h-screen overflow-hidden bg-[var(--surface)]"
+      className="flex h-screen overflow-hidden mas-garden-surface"
       data-testid="desktop-shell"
     >
-      {/* Sidebar */}
-      <aside className="desktop-sidebar w-[13.25rem] shell-lg:w-64 shrink-0 flex flex-col bg-white border-r border-[var(--outline)]/40">
-        <div className="px-4 shell-lg:px-6 pt-5 shell-lg:pt-6 pb-0 mb-6 shell-lg:mb-8">
+      <aside className="desktop-sidebar relative w-[13.25rem] shell-lg:w-64 shrink-0 flex flex-col border-r border-[var(--outline)]/40 overflow-hidden">
+        <BrandAtmosphere variant="sidebar" />
+        <div className="relative z-10 px-4 shell-lg:px-6 pt-5 shell-lg:pt-6 pb-0 mb-6 shell-lg:mb-8">
           <LoginLogo className="max-w-[9.5rem] shell-lg:max-w-[190px]" />
         </div>
 
-        <nav className="px-3 shell-lg:px-4 flex-1 space-y-1">
+        <nav className="relative z-10 px-3 shell-lg:px-4 flex-1 space-y-1">
           {NAV.map((item) => (
             <AppLink
               key={item.key}
@@ -57,14 +57,14 @@ export const DesktopShell = () => {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-[var(--outline)]/40">
+        <div className="relative z-10 p-4 border-t border-[var(--outline)]/40 bg-white/50 backdrop-blur-sm">
           <button
             type="button"
             onClick={() => navigate('/app-selector')}
-            className="w-full flex items-center justify-between cursor-pointer hover:bg-[var(--surface-container)] p-2 rounded-xl transition-colors"
+            className="w-full flex items-center justify-between cursor-pointer hover:bg-white/70 p-2 rounded-xl transition-colors"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[var(--brand-pink-soft)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-sm shrink-0">
+              <div className="w-10 h-10 rounded-full bg-[var(--mas-secondary)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-sm shrink-0">
                 {user?.initials || 'MA'}
               </div>
               <div className="text-left leading-tight">
@@ -77,16 +77,15 @@ export const DesktopShell = () => {
         </div>
       </aside>
 
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[var(--surface)]">
-        <header className="h-12 shell-lg:h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white flex items-center justify-end px-4 shell-lg:px-8 gap-3 shell-lg:gap-4">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <header className="h-12 shell-lg:h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white/80 backdrop-blur-md flex items-center justify-end px-4 shell-lg:px-8 gap-3 shell-lg:gap-4">
           <LanguageToggle compact />
           <button
             type="button"
             onClick={() => navigate('/app-selector')}
             className="flex items-center gap-2 cursor-pointer hover:bg-[var(--surface-container)] px-2 py-1.5 rounded-lg transition-colors"
           >
-            <div className="w-8 h-8 rounded-full bg-[var(--brand-pink-soft)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-xs border border-[var(--brand-pink-soft)]">
+            <div className="w-8 h-8 rounded-full bg-[var(--mas-lightblue)] text-[var(--mas-dark)] flex items-center justify-center font-bold text-xs border border-[var(--mas-lightblue)]">
               {user?.initials || 'MA'}
             </div>
             <span className="font-medium text-sm text-[var(--ink)]">{user?.name || 'Markaz Admin'}</span>
@@ -94,7 +93,7 @@ export const DesktopShell = () => {
           </button>
         </header>
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden" data-scroll-root>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden relative" data-scroll-root>
           <PageTransition>
             <Suspense fallback={<PageLoader />}>
               <Outlet />

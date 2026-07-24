@@ -190,10 +190,8 @@ export default function CommunityDetailDesktop() {
                 <div className="font-medium">{data.description}</div>
               </div>
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[var(--ink-muted)]">{t('community.approval')}</span>
-                <span className="pill pill-success">
-                  {data.approval_required ? t('common.yes') : t('community.approvalNo')}
-                </span>
+                <span className="text-[var(--ink-muted)]">{t('community.genderLabel')}</span>
+                <span className="pill pill-success">{data.gender}</span>
               </div>
             </div>
           </div>
@@ -228,7 +226,7 @@ export default function CommunityDetailDesktop() {
             <p className="text-sm text-[var(--ink-muted)] mb-4">{t('community.teachersDesc')}</p>
             <div className="flex items-center justify-between">
               <div className="flex -space-x-2">
-                {data.teachers.slice(0, 4).map((tc) => (
+                {(data.teachers || []).slice(0, 4).map((tc) => (
                   <Avatar
                     key={tc.id}
                     initials={tc.initials}
@@ -237,9 +235,9 @@ export default function CommunityDetailDesktop() {
                     className="border-2 border-white"
                   />
                 ))}
-                {data.teachers.length > 4 && (
+                {(data.teachers || []).length > 4 && (
                   <div className="w-8 h-8 rounded-full bg-[var(--surface-container)] text-[var(--ink-muted)] border-2 border-white flex items-center justify-center text-xs font-bold">
-                    +{data.teachers.length - 4}
+                    +{(data.teachers || []).length - 4}
                   </div>
                 )}
               </div>

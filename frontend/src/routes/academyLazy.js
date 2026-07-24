@@ -36,3 +36,4 @@ export const TestBuilderPage = lazy(() => import('@/pages/academy/TestBuilder'))
 export const PendingGradingPage = lazy(() => import('@/pages/academy/PendingGrading'));
 export const GradeSubmissionPage = lazy(() => import('@/pages/academy/GradeSubmission'));
 export const SettingsPage = lazy(() => import('@/pages/academy/Settings'));
+export const StreamPage = lazy(() => import('@/pages/academy/Stream'));

@@ -11,12 +11,16 @@ import {
   ArrowUp,
   ArrowDown,
   BookOpen,
+  Trash2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { StatusPill } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { PublishScopeDialog } from '@/components/shared/PublishScopeDialog';
 import { localizedName } from '@/lib/content';
 import { colorFor } from '@/lib/colors';
 import { useCourseBuilder } from '@/hooks/useCourseBuilder';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
 
@@ -31,7 +35,15 @@ export default function CourseBuilderMobile() {
     orderedChapters,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
+    confirmPublish,
+    publishDialogOpen,
+    setPublishDialogOpen,
+    publishItems,
+    hasUnpublishedContent,
     addChapter,
+    removeChapter,
     saving,
     feedback,
     isLoading,
@@ -45,8 +57,9 @@ export default function CourseBuilderMobile() {
   const courseDetailLink = isNew
     ? `/academy/communities/${communityId}/courses`
     : `/academy/communities/${communityId}/courses/${courseId}`;
-  const saveDisabled = saving || isLoading || !form.name.trim() || !isDirty;
-  const addChapterDisabled = saving || isLoading || !form.name.trim();
+  const saveDisabled = saving || isLoading || (!!form.name.trim() && !isDirty);
+  const publishDisabled = saving || isLoading || !form.name.trim() || (!isNew && !isDirty && !hasUnpublishedContent);
+  const addChapterDisabled = saving || isLoading;
   const nameRequiredFeedback = feedback?.message === 'name_required';
 
   const feedbackText =
@@ -72,6 +85,12 @@ export default function CourseBuilderMobile() {
 
   return (
     <div className="pb-24" data-testid="course-builder-mobile">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="px-4 py-4 bg-[var(--surface-container-low)]">
         <Link to={courseDetailLink} className="inline-flex items-center gap-1 text-sm text-[var(--brand-pink)] mb-2">
           <ChevronLeft size={14} /> {t('common.back')}
@@ -97,7 +116,7 @@ export default function CourseBuilderMobile() {
             <input
               value={form.name}
               onChange={(e) => patchForm({ name: e.target.value })}
-              className="input-field text-sm"
+              className="input-field text-sm" data-field="course-name"
               disabled={isLoading}
             />
           </div>
@@ -194,6 +213,20 @@ export default function CourseBuilderMobile() {
                   >
                     {t('common.open')} <ArrowRight size={11} />
                   </Link>
+                  <button
+                    type="button"
+                    className="btn-outline-soft !py-2 !px-3 !text-xs"
+                    disabled={saving}
+                    aria-label={t('common.delete')}
+                    onClick={async () => {
+                      const label = localizedName(ch, i18n.language) || ch.name;
+                      if (!window.confirm(`${t('common.delete')} “${label}”?`)) return;
+                      const ok = await removeChapter(ch.id);
+                      if (ok) toast.success(t('common.deleted'));
+                    }}
+                  >
+                    <Trash2 size={12} />
+                  </button>
                 </div>
               </div>
             );
@@ -219,10 +252,18 @@ export default function CourseBuilderMobile() {
         <button type="button" className="btn-outline-soft flex-1 !py-3" disabled={saveDisabled} onClick={saveDraft}>
           <Save size={14} /> {t('common.saveDraft')}
         </button>
-        <button type="button" className="btn-wine flex-1 !py-3" disabled={saveDisabled} onClick={publish}>
+        <button type="button" className="btn-wine flex-1 !py-3" disabled={publishDisabled} onClick={publish}>
           <Send size={14} /> {isNew ? t('course.createCourse') : t('common.publish')}
         </button>
       </div>
+
+      <PublishScopeDialog
+        open={publishDialogOpen}
+        onOpenChange={setPublishDialogOpen}
+        items={publishItems}
+        onConfirm={confirmPublish}
+        confirming={saving}
+      />
     </div>
   );
 }

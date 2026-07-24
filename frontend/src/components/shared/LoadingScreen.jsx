@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
+import { SITE_BRAND } from '@/lib/assets';
 
 /**
  * Branded loading UI.
@@ -12,7 +13,7 @@ export function LoadingScreen({ variant = 'full', className = '' }) {
 
   return (
     <div
-      className={`loading-screen loading-screen--${variant} ${className}`.trim()}
+      className={`loading-screen loading-screen--${variant} mas-garden-surface ${className}`.trim()}
       role="status"
       aria-busy="true"
       aria-live="polite"
@@ -22,6 +23,9 @@ export function LoadingScreen({ variant = 'full', className = '' }) {
         <LoginLogo
           className={isFull ? 'loading-screen__logo loading-screen__logo--full' : 'loading-screen__logo'}
         />
+        {isFull ? (
+          <img src={SITE_BRAND.birds} alt="" className="w-24 mx-auto mb-3 opacity-90" decoding="async" />
+        ) : null}
         <div className="loading-screen__spinner" aria-hidden="true" />
         <p className="loading-screen__label">{t('common.loading')}</p>
       </div>

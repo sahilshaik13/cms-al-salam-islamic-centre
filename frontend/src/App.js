@@ -40,6 +40,7 @@ import {
   PendingGradingPage,
   GradeSubmissionPage,
   SettingsPage,
+  StreamPage,
 } from '@/routes/academyLazy';
 
 function LegacyContentRedirect() {
@@ -110,6 +111,7 @@ function AppRoutes() {
             <Route path="people/teacher-invites" element={<TeacherInvitesPage />} />
             <Route path="live" element={<LiveClassesPage />} />
             <Route path="live/:classId" element={<LiveClassDetailPage />} />
+            <Route path="stream" element={<StreamPage />} />
             <Route path="tests" element={<TestsListPage />} />
             <Route path="tests/pending" element={<PendingGradingPage />} />
             <Route path="tests/pending/:submissionId" element={<GradeSubmissionPage />} />

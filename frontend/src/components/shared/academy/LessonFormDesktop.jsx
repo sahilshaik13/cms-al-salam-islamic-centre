@@ -4,7 +4,6 @@ import {
   Play,
   PlayCircle,
   Link as LinkIcon,
-  UploadCloud,
   Image as ImageIcon,
   ClipboardList,
   X,
@@ -17,6 +16,11 @@ import {
 import { FadeIn } from '@/components/shared/PageTransition';
 import { EditorTranslationHint } from '@/components/shared/EditorTranslationHint';
 import { localizedName } from '@/lib/content';
+import LessonBunnyUpload from '@/components/shared/academy/LessonBunnyUpload';
+import LessonMaterialsUpload from '@/components/shared/academy/LessonMaterialsUpload';
+import BunnyPlayer from '@/components/shared/BunnyPlayer';
+import useSWR from 'swr';
+import { api } from '@/lib/api';
 
 const LESSON_TYPES = ['Video', 'Audio', 'Document', 'PDF', 'Text'];
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
@@ -58,9 +62,14 @@ export default function LessonFormDesktop({
 
   const duration = context?.lesson?.duration
     ? `~ ${context.lesson.duration}`
-    : form.type === 'Video' && form.youtube
+    : form.type === 'Video' && form.bunny_video_id
       ? '~ --:--'
       : '—';
+
+  const { data: bunnyConfig } = useSWR(
+    form.type === 'Video' ? 'bunny-config' : null,
+    api.bunnyConfig
+  );
 
   return (
     <div className="grid grid-cols-1 shell-lg:grid-cols-3 gap-5 shell-lg:gap-8">
@@ -77,6 +86,7 @@ export default function LessonFormDesktop({
                 onChange={(e) => patchForm({ name: e.target.value })}
                 className="input-field"
                 data-testid="lesson-title-input"
+                data-field="lesson-name"
                 disabled={isLoading}
               />
             </div>
@@ -108,24 +118,12 @@ export default function LessonFormDesktop({
           </div>
 
           {form.type === 'Video' && (
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                {t('lesson.youtube')} <span className="text-[var(--brand-pink)]">*</span>
-              </label>
-              <div className="relative">
-                <LinkIcon
-                  size={14}
-                  className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"
-                />
-                <input
-                  value={form.youtube}
-                  onChange={(e) => patchForm({ youtube: e.target.value })}
-                  className="input-field ltr:pl-9 rtl:pr-9"
-                  disabled={isLoading}
-                />
-              </div>
-              <p className="text-xs text-[var(--ink-muted)] mt-1">{t('lesson.youtubeHelp')}</p>
-            </div>
+            <LessonBunnyUpload
+              videoId={form.bunny_video_id || ''}
+              lessonTitle={form.name}
+              disabled={isLoading}
+              onChange={(guid) => patchForm({ bunny_video_id: guid })}
+            />
           )}
 
           <div>
@@ -137,6 +135,7 @@ export default function LessonFormDesktop({
                 value={form.description}
                 onChange={(e) => patchForm({ description: e.target.value.slice(0, 200) })}
                 className="input-field resize-none h-24"
+                data-field="lesson-description"
                 disabled={isLoading}
               />
               <div className="absolute bottom-2 right-3 text-xs text-[var(--ink-soft)]">
@@ -151,16 +150,15 @@ export default function LessonFormDesktop({
               <span className="text-[var(--ink-soft)] font-normal">({t('common.optional')})</span>
             </label>
             <p className="text-xs text-[var(--ink-muted)] mb-2">{t('lesson.materialsDesc')}</p>
-            <div className="border-2 border-dashed border-[var(--outline)] rounded-xl p-6 flex items-center justify-between bg-[var(--surface-container-low)]/40">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full bg-[var(--brand-pink-tint)] flex items-center justify-center text-[var(--brand-pink)]">
-                  <UploadCloud size={18} />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{t('lesson.dragDrop')}</p>
-                  <p className="text-xs text-[var(--ink-soft)]">{t('lesson.dragDropFormats')}</p>
-                </div>
-              </div>
+            <LessonMaterialsUpload
+              materials={form.materials || []}
+              onChange={(materials) => patchForm({ materials })}
+              communityId={course?.community_id || ''}
+              courseId={course?.id || ''}
+              lessonId={context?.lesson?.id || ''}
+              disabled={isLoading}
+            />
+            <div className="mt-2">
               <Link
                 to={`/academy/communities/media?community=${course?.community_id || ''}&course=${course?.id || ''}`}
                 className="btn-outline-soft !text-xs !text-[var(--accent-teal)]"
@@ -241,15 +239,25 @@ export default function LessonFormDesktop({
       <FadeIn delay={0.18} className="lg:col-span-1">
         <div className="card-soft p-6 sticky top-6">
           <h3 className="text-lg font-bold mb-4">{t('lesson.preview')}</h3>
-          <div className="relative rounded-xl overflow-hidden mb-5 aspect-video bg-[var(--surface-container)] border border-[var(--outline)] group cursor-pointer">
-            <div className="absolute inset-0 swatch-pink flex items-center justify-center">
-              {form.type === 'Video' && (
-                <div className="w-14 h-14 bg-[var(--brand-pink)] rounded-full flex items-center justify-center text-white shadow-lg shadow-[var(--brand-pink)]/30">
-                  <Play size={22} className="ml-1" />
-                </div>
-              )}
+          {form.type === 'Video' && form.bunny_video_id ? (
+            <div className="mb-5">
+              <BunnyPlayer
+                videoId={form.bunny_video_id}
+                libraryId={bunnyConfig?.libraryId}
+                title={form.name || t('lesson.videoLesson')}
+              />
             </div>
-          </div>
+          ) : (
+            <div className="relative rounded-xl overflow-hidden mb-5 aspect-video bg-[var(--surface-container)] border border-[var(--outline)]">
+              <div className="absolute inset-0 swatch-pink flex items-center justify-center">
+                {form.type === 'Video' && (
+                  <div className="w-14 h-14 bg-[var(--brand-pink)] rounded-full flex items-center justify-center text-white shadow-lg shadow-[var(--brand-pink)]/30">
+                    <Play size={22} className="ml-1" />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <h4 className="text-xl font-bold mb-2">{form.name || t('lesson.title')}</h4>
           <span className="pill pill-pink mb-4">{lessonTypeLabel(t, form.type)}</span>
           <p className="text-sm text-[var(--ink-muted)] mb-6 leading-relaxed">

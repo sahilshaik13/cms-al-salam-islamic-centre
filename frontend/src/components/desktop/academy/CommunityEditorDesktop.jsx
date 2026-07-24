@@ -72,7 +72,7 @@ export default function CommunityEditorDesktop() {
           <button
             type="button"
             className="btn-outline-soft !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={saveDraft}
           >
             <Save size={14} /> {t('common.saveDraft')}
@@ -80,7 +80,7 @@ export default function CommunityEditorDesktop() {
           <button
             type="button"
             className="btn-wine !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={publish}
           >
             <Send size={14} /> {t('common.publish')}

@@ -21,6 +21,7 @@ import { StatusPill } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { localizedName } from '@/lib/content';
 import { useChapterBuilder } from '@/hooks/useChapterBuilder';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 const TYPE_ICON = { Video: Play, Text: FileText, PDF: File, Audio: Headphones };
 
@@ -36,6 +37,8 @@ export default function ChapterBuilderMobile() {
     context,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     addLesson,
     saving,
     feedback,
@@ -51,8 +54,8 @@ export default function ChapterBuilderMobile() {
   const chapterDetailLink = isNew
     ? `/academy/communities/${communityId}/courses/${courseId}`
     : `/academy/communities/${communityId}/courses/${courseId}/chapters/${chapterId}`;
-  const saveDisabled = saving || isLoading || !form.name.trim() || !isDirty;
-  const addLessonDisabled = saving || isLoading || !form.name.trim();
+  const saveDisabled = saving || isLoading || (!!form.name.trim() && !isDirty);
+  const addLessonDisabled = saving || isLoading;
   const nameRequiredFeedback = feedback?.message === 'name_required';
 
   const feedbackText =
@@ -78,6 +81,12 @@ export default function ChapterBuilderMobile() {
 
   return (
     <div className="pb-24" data-testid="chapter-builder-mobile">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="px-4 py-4 bg-[var(--surface-container-low)]">
         <Link to={chapterDetailLink} className="inline-flex items-center gap-1 text-sm text-[var(--brand-pink)] mb-2">
           <ChevronLeft size={14} /> {t('common.back')}
@@ -103,7 +112,7 @@ export default function ChapterBuilderMobile() {
             <input
               value={form.name}
               onChange={(e) => patchForm({ name: e.target.value })}
-              className="input-field text-sm"
+              className="input-field text-sm" data-field="chapter-name"
               disabled={isLoading}
             />
           </div>

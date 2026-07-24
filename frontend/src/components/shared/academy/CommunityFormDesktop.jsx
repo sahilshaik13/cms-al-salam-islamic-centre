@@ -29,6 +29,7 @@ export default function CommunityFormDesktop({
               className="input-field"
               disabled={isLoading}
               data-testid="community-name-input"
+              data-field="community-name"
             />
           </div>
           <div>
@@ -110,21 +111,6 @@ export default function CommunityFormDesktop({
               placeholder="https://markazalsalam.academy/join/..."
             />
           </div>
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.approval_required}
-              onChange={(e) => patchForm({ approval_required: e.target.checked })}
-              className="mt-0.5"
-              disabled={isLoading}
-            />
-            <div>
-              <div className="text-sm font-medium">{t('community.approval')}</div>
-              <div className="text-xs text-[var(--ink-soft)]">
-                {form.approval_required ? t('common.yes') : t('community.approvalNo')}
-              </div>
-            </div>
-          </label>
         </div>
       </FadeIn>
 
@@ -140,10 +126,8 @@ export default function CommunityFormDesktop({
             {form.description || t('community.eligibilityQ')}
           </p>
           <div className="flex items-center justify-between mt-4 pt-4 border-t border-[var(--outline)]/30 text-sm">
-            <span className="text-[var(--ink-muted)]">{t('community.approval')}</span>
-            <span className="pill pill-success">
-              {form.approval_required ? t('common.yes') : t('community.approvalNo')}
-            </span>
+            <span className="text-[var(--ink-muted)]">{t('community.genderLabel')}</span>
+            <span className="pill pill-success">{form.gender}</span>
           </div>
         </div>
         <div className="card-soft p-5">

@@ -6,6 +6,7 @@ import { FadeIn } from '@/components/shared/PageTransition';
 import { localizedCourseName } from '@/lib/course';
 import { colorFor } from '@/lib/colors';
 import { useCourseEditor } from '@/hooks/useCourseEditor';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
 
@@ -24,6 +25,8 @@ export default function CourseEditorMobile() {
     patchForm,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,
@@ -58,6 +61,12 @@ export default function CourseEditorMobile() {
 
   return (
     <div className="pb-24" data-testid="course-editor-mobile">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="px-4 py-4 bg-[var(--surface-container-low)]">
         <Link to={courseLink} className="inline-flex items-center gap-1 text-sm text-[var(--brand-pink)] mb-2">
           <ChevronLeft size={14} /> {t('common.back')}
@@ -81,7 +90,7 @@ export default function CourseEditorMobile() {
             <input
               value={form.name}
               onChange={(e) => patchForm({ name: e.target.value })}
-              className="input-field text-sm"
+              className="input-field text-sm" data-field="course-name"
               disabled={isLoading}
             />
           </div>
@@ -169,7 +178,7 @@ export default function CourseEditorMobile() {
         <button
           type="button"
           className="btn-outline-soft flex-1 !py-3"
-          disabled={saving || isLoading || !form.name.trim() || !isDirty}
+          disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
           onClick={saveDraft}
         >
           <Save size={14} /> {t('common.saveDraft')}
@@ -177,7 +186,7 @@ export default function CourseEditorMobile() {
         <button
           type="button"
           className="btn-wine flex-1 !py-3"
-          disabled={saving || isLoading || !form.name.trim() || !isDirty}
+          disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
           onClick={publish}
         >
           <Send size={14} /> {t('common.publish')}

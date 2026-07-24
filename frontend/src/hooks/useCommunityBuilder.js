@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { THEME_OPTIONS } from '@/lib/colors';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
+import { toast } from 'sonner';
+import { scrollToRequiredField } from '@/lib/scrollToRequiredField';
 
 const LANGUAGE_OPTIONS = ['English', 'Hindi / Urdu', 'Arabic'];
 const GENDER_OPTIONS = ['Mixed', 'Women Only', 'Men Only'];
@@ -16,6 +19,7 @@ function communityToForm(community) {
     language: community.language || 'English',
     gender: community.gender || 'Mixed',
     color: community.color || 'green',
+    icon: community.icon || 'mosque',
     logo: community.logo || '',
     approval_required: !!community.approval_required,
     invite_link: community.invite_link || '',
@@ -42,6 +46,7 @@ export function useCommunityBuilder(communityIdProp) {
     language: 'English',
     gender: 'Mixed',
     color: 'green',
+    icon: 'mosque',
     logo: '',
     approval_required: false,
     invite_link: '',
@@ -118,15 +123,23 @@ export function useCommunityBuilder(communityIdProp) {
   const save = useCallback(
     async (action, options = {}) => {
       const { force = false, returnAfterSave = false } = options;
-      if (!form.name.trim() || !communityId) return null;
+      if (!form.name.trim()) {
+        setFeedback({ action: 'error', message: 'name_required' });
+        scrollToRequiredField('community-name');
+        toast.error('Please enter a community name.');
+        return null;
+      }
+      if (!communityId) return null;
       if (!force && !isNew && !isFormDirty(form, savedForm)) return communityId;
 
       setSaving(true);
       setFeedback(null);
       try {
         const result = await api.saveCommunity(communityId, form, action);
-        setForm(form);
-        setSavedForm(form);
+        flushSync(() => {
+          setForm(form);
+          setSavedForm(form);
+        });
         setFeedback({ action, at: Date.now() });
         await mutate(swrKey);
         if (!isNew) {
@@ -154,10 +167,14 @@ export function useCommunityBuilder(communityIdProp) {
 
   const saveDraft = useCallback(() => save('draft', { returnAfterSave: true }), [save]);
   const publish = useCallback(() => save('publish', { returnAfterSave: true }), [save]);
+  const saveDraftStay = useCallback(() => save('draft', { force: true }), [save]);
+  const publishStay = useCallback(() => save('publish', { force: true }), [save]);
 
   const ensureCommunitySaved = useCallback(async () => {
     if (!form.name.trim()) {
       setFeedback({ action: 'error', message: 'name_required' });
+      scrollToRequiredField('community-name');
+      toast.error('Enter a community name before adding courses.');
       return null;
     }
     if (isNew || isDirty) {
@@ -180,6 +197,8 @@ export function useCommunityBuilder(communityIdProp) {
     orderedCourses,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     addCourse,
     saving,
     feedback,

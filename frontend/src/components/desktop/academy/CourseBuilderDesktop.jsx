@@ -15,14 +15,18 @@ import {
   BookOpen,
   Lock,
   ClipboardList,
+  Trash2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { StatusPill } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
+import { PublishScopeDialog } from '@/components/shared/PublishScopeDialog';
 import { localizedCommunityName } from '@/lib/community';
 import { localizedName } from '@/lib/content';
 import { colorFor } from '@/lib/colors';
 import { useCourseBuilder } from '@/hooks/useCourseBuilder';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 function statusDesc(t, status) {
   if (status === 'Published') return t('lesson.statusPublished');
@@ -41,7 +45,15 @@ export default function CourseBuilderDesktop() {
     orderedChapters,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
+    confirmPublish,
+    publishDialogOpen,
+    setPublishDialogOpen,
+    publishItems,
+    hasUnpublishedContent,
     addChapter,
+    removeChapter,
     saving,
     feedback,
     isLoading,
@@ -75,8 +87,9 @@ export default function CourseBuilderDesktop() {
           ? t('editor.saveError')
           : null;
 
-  const saveDisabled = saving || isLoading || !form.name.trim() || !isDirty;
-  const addChapterDisabled = saving || isLoading || !form.name.trim();
+  const saveDisabled = saving || isLoading || (!!form.name.trim() && !isDirty);
+  const publishDisabled = saving || isLoading || !form.name.trim() || (!isNew && !isDirty && !hasUnpublishedContent);
+  const addChapterDisabled = saving || isLoading;
   const nameRequiredFeedback = feedback?.message === 'name_required';
 
   if (error && !isLoading) {
@@ -93,6 +106,12 @@ export default function CourseBuilderDesktop() {
 
   return (
     <div className="academy-page" data-testid="course-builder-desktop">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
           <Breadcrumb
@@ -130,13 +149,21 @@ export default function CourseBuilderDesktop() {
           <button
             type="button"
             className="btn-wine !px-6 !py-2.5"
-            disabled={saveDisabled}
+            disabled={publishDisabled}
             onClick={publish}
           >
             <Send size={14} /> {isNew ? t('course.createCourse') : t('common.publish')}
           </button>
         </div>
       </div>
+
+      <PublishScopeDialog
+        open={publishDialogOpen}
+        onOpenChange={setPublishDialogOpen}
+        items={publishItems}
+        onConfirm={confirmPublish}
+        confirming={saving}
+      />
 
       <p className="text-sm text-[var(--ink-muted)] mb-6 px-4 py-3 rounded-xl bg-[var(--surface-container-low)] border border-[var(--outline)]/30">
         {t('course.contentOptionalHint')}
@@ -147,7 +174,7 @@ export default function CourseBuilderDesktop() {
           <FadeIn delay={0.05}>
             <div className="card-soft p-6 space-y-5">
               <h2 className="font-bold text-base">{t('course.details')}</h2>
-              <div>
+              <div data-field="course-name" className="rounded-xl">
                 <label className="block text-sm font-medium mb-1">
                   {t('course.nameLabel')} <span className="text-[var(--brand-pink)]">*</span>
                 </label>
@@ -157,7 +184,13 @@ export default function CourseBuilderDesktop() {
                   className="input-field"
                   disabled={isLoading}
                   data-testid="course-name-input"
+                  aria-invalid={nameRequiredFeedback}
                 />
+                {nameRequiredFeedback && (
+                  <p className="mt-2 text-xs font-medium text-[var(--brand-pink)]" role="alert">
+                    {t('course.nameRequiredForChapter')}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t('course.descriptionLabel')}</label>
@@ -236,11 +269,6 @@ export default function CourseBuilderDesktop() {
                   <Plus size={14} /> {t('course.addChapter')}
                 </button>
               </div>
-              {nameRequiredFeedback && (
-                <p className="px-5 py-3 text-xs text-[var(--brand-pink)] border-b border-[var(--outline)]/40 bg-[var(--brand-pink-tint)]/20">
-                  {t('course.nameRequiredForChapter')}
-                </p>
-              )}
               <div className="divide-y divide-[var(--outline)]/30">
                 {orderedChapters.map((ch, idx) => {
                   const cc = colorFor(ch.color);
@@ -302,6 +330,20 @@ export default function CourseBuilderDesktop() {
                         >
                           {t('common.open')} <ArrowRight size={12} />
                         </Link>
+                        <button
+                          type="button"
+                          className="w-8 h-8 border border-[var(--outline)] rounded-lg text-[var(--ink-soft)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink-tint)] flex items-center justify-center"
+                          aria-label={t('common.delete')}
+                          disabled={saving}
+                          onClick={async () => {
+                            const label = localizedName(ch, i18n.language) || ch.name;
+                            if (!window.confirm(`${t('common.delete')} “${label}”?`)) return;
+                            const ok = await removeChapter(ch.id);
+                            if (ok) toast.success(t('common.deleted'));
+                          }}
+                        >
+                          <Trash2 size={12} />
+                        </button>
                       </div>
                     </div>
                   );

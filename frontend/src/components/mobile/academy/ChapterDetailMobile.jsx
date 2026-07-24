@@ -40,7 +40,7 @@ export default function ChapterDetailMobile() {
         </div>
         <div className="flex items-center gap-3 mt-3 text-xs">
           <StatusPill status={chapter.status} dot/>
-          <span className="text-[var(--ink-muted)]">{chapter.lessons.length} lessons</span>
+          <span className="text-[var(--ink-muted)]">{(chapter.lessons || []).length} lessons</span>
           <span className="text-[var(--ink-muted)]">{chapter.test ? '1 Test' : 'No test'}</span>
         </div>
       </div>
@@ -55,9 +55,9 @@ export default function ChapterDetailMobile() {
       </div>
 
       <FadeIn delay={0.1} className="px-4 mt-5">
-        <h3 className="font-bold mb-3 text-sm">{t('chapter.lessons')} ({chapter.lessons.length})</h3>
+        <h3 className="font-bold mb-3 text-sm">{t('chapter.lessons')} ({(chapter.lessons || []).length})</h3>
         <div className="space-y-2">
-          {chapter.lessons.map((l, idx) => {
+          {(chapter.lessons || []).map((l, idx) => {
             const Icon = TYPE_ICON[l.type] || FileText;
             return (
               <Link key={l.id} to={`/academy/communities/lesson/${l.id}`} className="card-soft p-3 flex items-center gap-3">

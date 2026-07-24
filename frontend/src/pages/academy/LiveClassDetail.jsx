@@ -26,6 +26,7 @@ import { useViewport } from '@/contexts/ViewportContext';
 import { localizedCourseName } from '@/lib/course';
 import { localizedCommunityName } from '@/lib/community';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
+import { requireFields } from '@/lib/scrollToRequiredField';
 import {
   TIME_OPTIONS,
   TIMEZONE_OPTIONS,
@@ -37,6 +38,7 @@ import {
 
 const PLATFORMS = ['Zoom', 'Google Meet', 'Microsoft Teams'];
 const TIMEZONES = TIMEZONE_OPTIONS.map((tz) => tz.value);
+const AUDIENCE_OPTIONS = ['Mixed', 'Women Only', 'Men Only'];
 
 const EMPTY_FORM = {
   title: '',
@@ -56,6 +58,7 @@ const EMPTY_FORM = {
   status: 'Scheduled',
   color: 'pink',
   recording_available: false,
+  audience: 'Mixed',
 };
 
 function normalizeTimezone(value) {
@@ -120,7 +123,10 @@ export default function LiveClassDetailPage() {
 
   useEffect(() => {
     if (!doc) return;
-    const dateIso = parseDisplayDateToIso(doc.date);
+    const queryDate = searchParams.get('date') || '';
+    const dateIso =
+      parseDisplayDateToIso(doc.date) ||
+      (isNew && /^\d{4}-\d{2}-\d{2}$/.test(queryDate) ? queryDate : '');
     setForm({
       title: doc.title || '',
       description: doc.description || '',
@@ -139,8 +145,9 @@ export default function LiveClassDetailPage() {
       status: doc.status || 'Scheduled',
       color: doc.color || 'pink',
       recording_available: Boolean(doc.recording_available),
+      audience: doc.audience || 'Mixed',
     });
-  }, [doc, searchParams, i18n.language]);
+  }, [doc, searchParams, i18n.language, isNew]);
 
   const { data: courses = [] } = useSWR(
     form.community_id ? ['courses', form.community_id] : null,
@@ -177,6 +184,17 @@ export default function LiveClassDetailPage() {
   };
 
   const handleSave = async () => {
+    const missing = requireFields([
+      { key: 'live-title', ok: Boolean(form.title?.trim()) },
+      { key: 'live-date', ok: Boolean(form.date_iso || form.date) },
+      { key: 'live-community', ok: Boolean(form.community_id) },
+      { key: 'live-course', ok: Boolean(form.course_id) },
+      { key: 'live-teacher', ok: Boolean(form.teacher_id) },
+    ]);
+    if (missing) {
+      toast.error(t('editor.fillRequired'));
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -305,6 +323,7 @@ export default function LiveClassDetailPage() {
                   className="input-field"
                   value={form.title}
                   onChange={(e) => patch({ title: e.target.value })}
+                  data-field="live-title"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -319,6 +338,7 @@ export default function LiveClassDetailPage() {
                       type="date"
                       className="input-field ltr:pl-9 rtl:pr-9"
                       value={form.date_iso}
+                      data-field="live-date"
                       onChange={(e) => {
                         const dateIso = e.target.value;
                         patch({
@@ -358,15 +378,32 @@ export default function LiveClassDetailPage() {
                   </SelectField>
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">{t('live.timeZone')}</label>
-                <SelectField value={form.tz} onChange={(e) => patch({ tz: e.target.value })}>
-                  {TIMEZONE_OPTIONS.map((tz) => (
-                    <option key={tz.value} value={tz.value}>
-                      {tz.label}
-                    </option>
-                  ))}
-                </SelectField>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1">{t('live.timeZone')}</label>
+                  <SelectField value={form.tz} onChange={(e) => patch({ tz: e.target.value })}>
+                    {TIMEZONE_OPTIONS.map((tz) => (
+                      <option key={tz.value} value={tz.value}>
+                        {tz.label}
+                      </option>
+                    ))}
+                  </SelectField>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">{t('live.audience')}</label>
+                  <select
+                    className="input-field"
+                    value={form.audience}
+                    data-field="live-audience"
+                    onChange={(e) => patch({ audience: e.target.value })}
+                  >
+                    {AUDIENCE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t('live.description')}</label>
@@ -387,6 +424,7 @@ export default function LiveClassDetailPage() {
                 <select
                   className="input-field"
                   value={form.community_id}
+                  data-field="live-community"
                   onChange={(e) => patch({ community_id: e.target.value, course_id: '', chapter_id: '' })}
                 >
                   <option value="">{t('live.selectCommunity')}</option>
@@ -402,6 +440,7 @@ export default function LiveClassDetailPage() {
                 <select
                   className="input-field"
                   value={form.course_id}
+                  data-field="live-course"
                   onChange={(e) => patch({ course_id: e.target.value, chapter_id: '' })}
                   disabled={!form.community_id}
                 >
@@ -441,6 +480,7 @@ export default function LiveClassDetailPage() {
                 <select
                   className="input-field"
                   value={form.teacher_id}
+                  data-field="live-teacher"
                   onChange={(e) => patch({ teacher_id: e.target.value })}
                 >
                   <option value="">{t('live.selectTeacher')}</option>

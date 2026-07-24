@@ -1,6 +1,6 @@
 import React, { Suspense, useState } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
-import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, Menu, X, LogOut } from 'lucide-react';
+import { LayoutGrid, BookOpen, Users, Video, ClipboardCheck, Settings, Menu, X, LogOut, Clapperboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
@@ -15,8 +15,8 @@ import { m, AnimatePresence } from 'framer-motion';
 const TABS = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
   { to: '/academy/communities', icon: BookOpen, key: 'communities' },
-  { to: '/academy/people', icon: Users, key: 'people' },
   { to: '/academy/live', icon: Video, key: 'liveClasses' },
+  { to: '/academy/stream', icon: Clapperboard, key: 'stream' },
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
 ];
 
@@ -35,12 +35,12 @@ export const MobileShell = () => {
     <div
       dir={dir}
       lang={isAr ? 'ar' : 'en'}
-      className="flex flex-col h-[100svh] overflow-hidden bg-[var(--surface)]"
+      className="flex flex-col h-[100svh] overflow-hidden mas-garden-surface"
       data-testid="mobile-shell"
     >
       {/* Top bar */}
-      <header className="flex items-center justify-between px-4 py-3 bg-[var(--surface-container-low)] border-b border-[var(--outline)]/40 z-30">
-        <button data-testid="menu-btn" onClick={() => setDrawer(true)} className="p-2 rounded-lg hover:bg-white">
+      <header className="flex items-center justify-between px-4 py-3 bg-white/80 backdrop-blur-md border-b border-[var(--outline)]/40 z-30">
+        <button data-testid="menu-btn" onClick={() => setDrawer(true)} className="p-2 rounded-lg hover:bg-[var(--mas-primary)]/40">
           <Menu size={20} />
         </button>
         <LoginLogo className="max-w-[120px]" />

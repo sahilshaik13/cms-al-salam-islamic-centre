@@ -1,10 +1,11 @@
 import React from 'react';
 import { LOGIN_ASSETS } from '@/lib/assets';
 
+/** Original vertical colour-palette strip on the login left edge. */
 export function LoginColorPalette() {
   return (
     <div
-      className="hidden lg:block absolute inset-y-0 left-0 z-0 w-[120px] pointer-events-none overflow-hidden"
+      className="hidden lg:block absolute inset-y-0 left-0 z-0 w-[120px] xl:w-[140px] pointer-events-none overflow-hidden"
       aria-hidden="true"
     >
       <img

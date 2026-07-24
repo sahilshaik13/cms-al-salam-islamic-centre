@@ -7,6 +7,7 @@ import CourseFormDesktop from '@/components/shared/academy/CourseFormDesktop';
 import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
 import { useCourseEditor } from '@/hooks/useCourseEditor';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 export default function CourseEditorDesktop() {
   const { communityId, courseId } = useParams();
@@ -17,6 +18,8 @@ export default function CourseEditorDesktop() {
     patchForm,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,
@@ -60,6 +63,12 @@ export default function CourseEditorDesktop() {
 
   return (
     <div className="academy-page" data-testid="course-editor-desktop">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
           <Breadcrumb
@@ -81,7 +90,7 @@ export default function CourseEditorDesktop() {
           <button
             type="button"
             className="btn-outline-soft !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={saveDraft}
           >
             <Save size={14} /> {t('common.saveDraft')}
@@ -89,7 +98,7 @@ export default function CourseEditorDesktop() {
           <button
             type="button"
             className="btn-wine !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={publish}
           >
             <Send size={14} /> {t('common.publish')}

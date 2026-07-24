@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
+import { scrollToRequiredField } from '@/lib/scrollToRequiredField';
 import { emptyAttachment } from '@/lib/testAttach';
 
 const defaultSettings = {
@@ -212,8 +214,14 @@ export function useTestBuilder(testId) {
   );
 
   const save = useCallback(
-    async (action) => {
-      if (!title.trim() || !isFormDirty(currentSnapshot, savedSnapshot)) return;
+    async (action, options = {}) => {
+      const { returnAfterSave = true, force = false } = options;
+      if (!title.trim()) {
+        setFeedback({ action: 'error', message: 'name_required' });
+        scrollToRequiredField('test-title');
+        return null;
+      }
+      if (!force && !isFormDirty(currentSnapshot, savedSnapshot)) return testId || null;
       setSaving(true);
       setFeedback(null);
       try {
@@ -228,8 +236,10 @@ export function useTestBuilder(testId) {
           settings: nextSettings,
           attachment,
         };
-        setSettings(nextSettings);
-        setSavedSnapshot(nextSnapshot);
+        flushSync(() => {
+          setSettings(nextSettings);
+          setSavedSnapshot(nextSnapshot);
+        });
         setFeedback({ action, at: Date.now() });
         await mutate('tests');
         if (testId !== 'new') {
@@ -237,9 +247,13 @@ export function useTestBuilder(testId) {
         } else if (result?.id) {
           await mutate(['testContext', result.id]);
         }
-        scheduleReturnAfterSave(navigate);
+        if (returnAfterSave) {
+          scheduleReturnAfterSave(navigate);
+        }
+        return result?.id || testId || true;
       } catch (err) {
         setFeedback({ action: 'error', message: err.message });
+        return null;
       } finally {
         setSaving(false);
       }
@@ -261,6 +275,8 @@ export function useTestBuilder(testId) {
 
   const saveDraft = useCallback(() => save('draft'), [save]);
   const publish = useCallback(() => save('publish'), [save]);
+  const saveDraftStay = useCallback(() => save('draft', { returnAfterSave: false, force: true }), [save]);
+  const publishStay = useCallback(() => save('publish', { returnAfterSave: false, force: true }), [save]);
 
   const updateQ = useCallback(
     (id, patch) => setQuestions((qs) => qs.map((q) => (q.id === id ? { ...q, ...patch } : q))),
@@ -313,6 +329,8 @@ export function useTestBuilder(testId) {
     delQ,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading:

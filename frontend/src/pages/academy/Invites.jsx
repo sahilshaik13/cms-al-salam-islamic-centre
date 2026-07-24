@@ -27,6 +27,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { colorFor } from '@/lib/colors';
 import { copyToClipboard } from '@/lib/inviteUtils';
 import { localizedCourseName } from '@/lib/course';
+import { scrollToRequiredField } from '@/lib/scrollToRequiredField';
 
 function defaultExpiryDate() {
   const d = new Date();
@@ -55,6 +56,7 @@ const InviteForm = ({ type = 'student', communities = [], courses = [], onCreate
     e.preventDefault();
     if (!communityId) {
       toast.error(t('invites.communityRequired'));
+      scrollToRequiredField('invite-community');
       return;
     }
     setSaving(true);
@@ -140,6 +142,7 @@ const InviteForm = ({ type = 'student', communities = [], courses = [], onCreate
           </div>
           <select
             value={communityId}
+            data-field="invite-community"
             onChange={(e) => {
               setCommunityId(e.target.value);
               setCourseId('');

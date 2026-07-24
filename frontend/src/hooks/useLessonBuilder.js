@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
+import { requireFields } from '@/lib/scrollToRequiredField';
 
 const emptyForm = {
   name: '',
   type: 'Video',
-  youtube: '',
+  bunny_video_id: '',
+  materials: [],
   description: '',
   status: 'Draft',
   test_id: null,
@@ -18,7 +21,8 @@ function lessonToForm(lesson, context) {
   return {
     name: lesson.name || '',
     type: lesson.type || 'Video',
-    youtube: lesson.youtube || '',
+    bunny_video_id: lesson.bunny_video_id || '',
+    materials: Array.isArray(lesson.materials) ? lesson.materials : [],
     description: lesson.description || '',
     status: lesson.status || 'Draft',
     test_id: lesson.test_id ?? context?.test?.id ?? null,
@@ -67,24 +71,43 @@ export function useLessonBuilder() {
   }, []);
 
   const save = useCallback(
-    async (action) => {
-      if (!form.name.trim() || !chapterId || !isFormDirty(form, savedForm)) return;
+    async (action, options = {}) => {
+      const { returnAfterSave = true } = options;
+      const missing = requireFields([
+        { key: 'lesson-name', ok: Boolean(form.name.trim()) },
+        {
+          key: 'lesson-bunny',
+          ok: form.type !== 'Video' || Boolean(form.bunny_video_id?.trim()),
+        },
+        { key: 'lesson-description', ok: Boolean(form.description.trim()) },
+      ]);
+      if (missing) {
+        setFeedback({ action: 'error', message: 'name_required' });
+        return null;
+      }
+      if (!chapterId || !isFormDirty(form, savedForm)) return null;
       setSaving(true);
       setFeedback(null);
       try {
-        await api.saveLesson('new', chapterId, form, action);
+        const result = await api.saveLesson('new', chapterId, form, action);
         const nextForm = {
           ...form,
           status: action === 'publish' ? 'Published' : 'Draft',
         };
-        setForm(nextForm);
-        setSavedForm(nextForm);
+        flushSync(() => {
+          setForm(nextForm);
+          setSavedForm(nextForm);
+        });
         setFeedback({ action, at: Date.now() });
         await mutate(['chapter', chapterId]);
         await mutate(['chapterContext', chapterId]);
-        scheduleReturnAfterSave(navigate);
+        if (returnAfterSave) {
+          scheduleReturnAfterSave(navigate);
+        }
+        return result?.id || true;
       } catch (err) {
         setFeedback({ action: 'error', message: err.message });
+        return null;
       } finally {
         setSaving(false);
       }
@@ -94,6 +117,8 @@ export function useLessonBuilder() {
 
   const saveDraft = useCallback(() => save('draft'), [save]);
   const publish = useCallback(() => save('publish'), [save]);
+  const saveDraftStay = useCallback(() => save('draft', { returnAfterSave: false }), [save]);
+  const publishStay = useCallback(() => save('publish', { returnAfterSave: false }), [save]);
 
   const missingChapter = !chapterId;
 
@@ -103,6 +128,8 @@ export function useLessonBuilder() {
     patchForm,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,

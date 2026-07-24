@@ -122,7 +122,7 @@ export default function CommunityDetailMobile() {
             </button>
           </div>
           <div className="flex -space-x-2">
-            {data.teachers.slice(0, 5).map((tc) => (
+            {(data.teachers || []).slice(0, 5).map((tc) => (
               <Avatar
                 key={tc.id}
                 initials={tc.initials}
@@ -137,7 +137,7 @@ export default function CommunityDetailMobile() {
         <div>
           <div className="flex items-center justify-between gap-3 mb-3">
             <h3 className="font-bold">
-              {t('community.coursesIn')} ({data.courses.length})
+              {t('community.coursesIn')} ({(data.courses || []).length})
             </h3>
             <Link
               to={`/academy/communities/${communityId}/courses`}
@@ -147,7 +147,7 @@ export default function CommunityDetailMobile() {
             </Link>
           </div>
           <div className="space-y-3">
-            {data.courses.slice(0, 6).map((c) => {
+            {(data.courses || []).slice(0, 6).map((c) => {
               const ccol = colorFor(c.color);
               return (
                 <Link

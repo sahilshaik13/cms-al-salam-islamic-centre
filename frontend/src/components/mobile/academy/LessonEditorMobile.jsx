@@ -1,16 +1,31 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Save, Send, Play, Link as LinkIcon, UploadCloud, ChevronLeft } from 'lucide-react';
+import { Save, Send, Play, ChevronLeft } from 'lucide-react';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { localizedName } from '@/lib/content';
 import { useLessonEditor } from '@/hooks/useLessonEditor';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
+import LessonBunnyUpload from '@/components/shared/academy/LessonBunnyUpload';
+import LessonMaterialsUpload from '@/components/shared/academy/LessonMaterialsUpload';
 
 export default function LessonEditorMobile() {
   const { lessonId } = useParams();
   const { t, i18n } = useTranslation();
-  const { context, form, patchForm, saveDraft, publish, saving, feedback, isLoading, error, isDirty } =
-    useLessonEditor(lessonId);
+  const {
+    context,
+    form,
+    patchForm,
+    saveDraft,
+    publish,
+    saveDraftStay,
+    publishStay,
+    saving,
+    feedback,
+    isLoading,
+    error,
+    isDirty,
+  } = useLessonEditor(lessonId);
 
   const course = context?.course;
   const chapter = context?.chapter;
@@ -37,6 +52,12 @@ export default function LessonEditorMobile() {
 
   return (
     <div className="pb-6" data-testid="lesson-editor-mobile">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="px-4 py-4 bg-[var(--surface-container-low)]">
         <Link
           to={chapterLink}
@@ -69,37 +90,38 @@ export default function LessonEditorMobile() {
           <input
             value={form.name}
             onChange={(e) => patchForm({ name: e.target.value })}
-            className="input-field text-sm"
+            className="input-field text-sm" data-field="lesson-name"
             disabled={isLoading}
           />
         </div>
-        <div>
-          <label className="block text-xs font-medium mb-1">{t('lesson.youtube')}</label>
-          <div className="relative">
-            <LinkIcon
-              size={14}
-              className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"
-            />
-            <input
-              value={form.youtube}
-              onChange={(e) => patchForm({ youtube: e.target.value })}
-              className="input-field ltr:pl-9 rtl:pr-9 text-sm"
-              disabled={isLoading}
-            />
-          </div>
-        </div>
+        <LessonBunnyUpload
+          compact
+          videoId={form.bunny_video_id || ''}
+          lessonTitle={form.name}
+          disabled={isLoading}
+          onChange={(guid) => patchForm({ bunny_video_id: guid })}
+        />
         <div>
           <label className="block text-xs font-medium mb-1">{t('lesson.shortDesc')}</label>
           <textarea
             value={form.description}
             onChange={(e) => patchForm({ description: e.target.value.slice(0, 200) })}
             className="input-field resize-none h-24 text-sm"
+            data-field="lesson-description"
             disabled={isLoading}
           />
         </div>
-        <div className="border-2 border-dashed border-[var(--outline)] rounded-xl p-4 flex items-center gap-3 bg-[var(--surface-container-low)]/40">
-          <UploadCloud size={20} className="text-[var(--brand-pink)]" />
-          <div className="text-xs">{t('lesson.dragDrop')}</div>
+        <div>
+          <label className="block text-xs font-medium mb-1">{t('lesson.materials')}</label>
+          <LessonMaterialsUpload
+            materials={form.materials || []}
+            onChange={(materials) => patchForm({ materials })}
+            communityId={context?.course?.community_id || ''}
+            courseId={context?.course?.id || ''}
+            lessonId={lessonId}
+            disabled={isLoading}
+            compact
+          />
         </div>
       </FadeIn>
 
@@ -107,7 +129,7 @@ export default function LessonEditorMobile() {
         <button
           type="button"
           className="btn-outline-soft flex-1 !py-3"
-          disabled={saving || isLoading || !form.name.trim() || !isDirty}
+          disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
           onClick={saveDraft}
         >
           <Save size={14} /> {t('common.saveDraft')}
@@ -115,7 +137,7 @@ export default function LessonEditorMobile() {
         <button
           type="button"
           className="btn-wine flex-1 !py-3"
-          disabled={saving || isLoading || !form.name.trim() || !isDirty}
+          disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
           onClick={publish}
         >
           <Send size={14} /> {t('common.publish')}

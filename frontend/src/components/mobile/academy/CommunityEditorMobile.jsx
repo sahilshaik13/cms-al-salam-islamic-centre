@@ -71,7 +71,7 @@ export default function CommunityEditorMobile() {
           <h2 className="font-bold text-sm">{t('community.details')}</h2>
           <div>
             <label className="block text-xs font-medium mb-1">{t('community.nameLabel')}</label>
-            <input value={form.name} onChange={(e) => patchForm({ name: e.target.value })} className="input-field text-sm" disabled={isLoading} />
+            <input value={form.name} onChange={(e) => patchForm({ name: e.target.value })} className="input-field text-sm" data-field="community-name" disabled={isLoading} />
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">{t('community.descriptionLabel')}</label>
@@ -97,10 +97,6 @@ export default function CommunityEditorMobile() {
             <label className="block text-xs font-medium mb-1">{t('community.inviteLink')}</label>
             <input value={form.invite_link} onChange={(e) => patchForm({ invite_link: e.target.value })} className="input-field text-sm" disabled={isLoading} />
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.approval_required} onChange={(e) => patchForm({ approval_required: e.target.checked })} disabled={isLoading} />
-            {t('community.approval')}
-          </label>
           <div>
             <label className="block text-xs font-medium mb-2">{t('community.colorLabel')}</label>
             <div className="flex flex-wrap gap-2">
@@ -116,10 +112,10 @@ export default function CommunityEditorMobile() {
       </FadeIn>
 
       <div className="px-4 mt-6 flex gap-2 sticky bottom-20">
-        <button type="button" className="btn-outline-soft flex-1 !py-3" disabled={saving || isLoading || !form.name.trim() || !isDirty} onClick={saveDraft}>
+        <button type="button" className="btn-outline-soft flex-1 !py-3" disabled={saving || isLoading || (!!form.name.trim() && !isDirty)} onClick={saveDraft}>
           <Save size={14} /> {t('common.saveDraft')}
         </button>
-        <button type="button" className="btn-wine flex-1 !py-3" disabled={saving || isLoading || !form.name.trim() || !isDirty} onClick={publish}>
+        <button type="button" className="btn-wine flex-1 !py-3" disabled={saving || isLoading || (!!form.name.trim() && !isDirty)} onClick={publish}>
           <Send size={14} /> {t('common.publish')}
         </button>
       </div>

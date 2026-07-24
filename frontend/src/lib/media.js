@@ -2,6 +2,7 @@ import { MEDIA_ASSETS, resolveIllustrationSrc } from '@/lib/assets';
 
 export function mediaAssetSrc(item) {
   return (
+    item?.url ||
     resolveIllustrationSrc(item?.asset) ||
     (item?.id && MEDIA_ASSETS[item.id]) ||
     null
@@ -29,6 +30,7 @@ export function matchesMediaTab(item, tab) {
     Videos: 'Video',
     PDFs: 'PDF',
     Audio: 'Audio',
+    Documents: 'Document',
   };
   return item.type === typeMap[tab];
 }

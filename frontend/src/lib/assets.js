@@ -11,7 +11,7 @@ export function assetUrl(path) {
 export const LOGIN_ASSETS = {
   building: assetUrl('assets/login/building.svg'),
   colourPalette: assetUrl('assets/login/colour-pallete.svg'),
-  logo: assetUrl('assets/login/logo-6.svg'),
+  logo: assetUrl('assets/brand/site/logo.svg'),
 };
 
 export const APP_SELECTOR_ASSETS = {
@@ -22,10 +22,32 @@ export const APP_SELECTOR_ASSETS = {
 };
 
 export const BRAND_ASSETS = {
-  logoMas: assetUrl('assets/brand/logo-mas.svg'),
+  logoMas: assetUrl('assets/brand/site/logo.svg'),
+  logoLegacy: assetUrl('assets/brand/logo-mas.svg'),
 };
 
-/** Banner artwork keyed by theme color (one banner per theme). */
+/** Official markazalsalam.com crawl assets */
+export const SITE_BRAND = {
+  logo: assetUrl('assets/brand/site/logo.svg'),
+  birds: assetUrl('assets/brand/site/birds.gif'),
+  homeHero: assetUrl('assets/brand/site/home-hero.webp'),
+  sectionSoft: assetUrl('assets/brand/site/section-soft.webp'),
+  flower: assetUrl('assets/brand/site/flower.svg'),
+  flowerHeading: assetUrl('assets/brand/site/heading-flower.svg'),
+  flowerHeadingLeft: assetUrl('assets/brand/site/heading-flower-left.svg'),
+  flowerLeft: assetUrl('assets/brand/site/flower-left.svg'),
+  flowerRight: assetUrl('assets/brand/site/flower-right.svg'),
+  sectionFlowerLeft: assetUrl('assets/brand/site/section-flower-left.svg'),
+  sectionFlowerRight: assetUrl('assets/brand/site/section-flower-right.svg'),
+  scrollIcon: assetUrl('assets/brand/site/scroll-icon.svg'),
+  btnArrow: assetUrl('assets/brand/site/btn-arrow.svg'),
+  noteBullet: assetUrl('assets/brand/site/note-bullet.svg'),
+  women: assetUrl('assets/brand/site/women.svg'),
+  girl: assetUrl('assets/brand/site/girl.svg'),
+  boy: assetUrl('assets/brand/site/boy.svg'),
+};
+
+/** Banner artwork keyed by theme color (original community theme banners). */
 export const THEME_BANNERS = {
   green: assetUrl('assets/communities/new-muslims.svg'),
   pink: assetUrl('assets/communities/hindi-urdu.svg'),

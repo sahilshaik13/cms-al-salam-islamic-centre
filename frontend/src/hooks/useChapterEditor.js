@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
+import { scrollToRequiredField } from '@/lib/scrollToRequiredField';
 
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
 
@@ -88,9 +90,15 @@ export function useChapterEditor(chapterId) {
   }, []);
 
   const save = useCallback(
-    async (action) => {
-      if (!form.name.trim() || !chapterId || chapterId === 'new' || !isFormDirty(form, savedForm)) {
-        return;
+    async (action, options = {}) => {
+      const { returnAfterSave = true } = options;
+      if (!form.name.trim()) {
+        setFeedback({ action: 'error', message: 'name_required' });
+        scrollToRequiredField('chapter-name');
+        return null;
+      }
+      if (!chapterId || chapterId === 'new' || !isFormDirty(form, savedForm)) {
+        return chapterId || null;
       }
       setSaving(true);
       setFeedback(null);
@@ -100,17 +108,23 @@ export function useChapterEditor(chapterId) {
           ...form,
           status: action === 'publish' ? 'Published' : 'Draft',
         };
-        setForm(nextForm);
-        setSavedForm(nextForm);
+        flushSync(() => {
+          setForm(nextForm);
+          setSavedForm(nextForm);
+        });
         setFeedback({ action, at: Date.now() });
         await mutate(swrKey);
         await mutate(['chapter', chapterId]);
         if (context?.course?.id || courseId) {
           await mutate(['course', context?.course?.id || courseId]);
         }
-        scheduleReturnAfterSave(navigate);
+        if (returnAfterSave) {
+          scheduleReturnAfterSave(navigate);
+        }
+        return chapterId;
       } catch (err) {
         setFeedback({ action: 'error', message: err.message });
+        return null;
       } finally {
         setSaving(false);
       }
@@ -120,6 +134,8 @@ export function useChapterEditor(chapterId) {
 
   const saveDraft = useCallback(() => save('draft'), [save]);
   const publish = useCallback(() => save('publish'), [save]);
+  const saveDraftStay = useCallback(() => save('draft', { returnAfterSave: false }), [save]);
+  const publishStay = useCallback(() => save('publish', { returnAfterSave: false }), [save]);
 
   return {
     context,
@@ -128,6 +144,8 @@ export function useChapterEditor(chapterId) {
     attachedTest,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,

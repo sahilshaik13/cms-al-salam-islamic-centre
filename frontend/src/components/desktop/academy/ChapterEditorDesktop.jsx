@@ -8,6 +8,7 @@ import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
 import { localizedName } from '@/lib/content';
 import { useChapterEditor } from '@/hooks/useChapterEditor';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 export default function ChapterEditorDesktop() {
   const { communityId, courseId, chapterId } = useParams();
@@ -19,6 +20,8 @@ export default function ChapterEditorDesktop() {
     attachedTest,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,
@@ -65,6 +68,12 @@ export default function ChapterEditorDesktop() {
 
   return (
     <div className="academy-page" data-testid="chapter-editor-desktop">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
           <Breadcrumb
@@ -86,7 +95,7 @@ export default function ChapterEditorDesktop() {
           <button
             type="button"
             className="btn-outline-soft !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={saveDraft}
           >
             <Save size={14} /> {t('common.saveDraft')}
@@ -94,7 +103,7 @@ export default function ChapterEditorDesktop() {
           <button
             type="button"
             className="btn-wine !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={publish}
           >
             <Send size={14} /> {t('common.publish')}

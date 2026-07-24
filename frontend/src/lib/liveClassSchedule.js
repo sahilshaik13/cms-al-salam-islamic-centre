@@ -124,7 +124,12 @@ export function classTimeToUtcMs(dateIso, timeStr, tz) {
 }
 
 export function resolveClassDateIso(lc) {
-  if (!lc?.date) return '';
+  if (!lc) return '';
+  if (lc.starts_at) {
+    const d = new Date(lc.starts_at);
+    if (!Number.isNaN(d.getTime())) return toIsoDate(d);
+  }
+  if (!lc.date) return '';
   if (lc.date === 'Today') return getTodayIsoInTimezone(lc.tz);
   return parseDisplayDateToIso(lc.date);
 }

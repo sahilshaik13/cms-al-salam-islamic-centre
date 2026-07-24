@@ -8,6 +8,7 @@ import { localizedCourseName } from '@/lib/course';
 import { colorFor } from '@/lib/colors';
 import { useCommunityBuilder } from '@/hooks/useCommunityBuilder';
 import CommunityThemeSidebar from '@/components/shared/academy/CommunityThemeSidebar';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 export default function CommunityBuilderMobile() {
   const { communityId: communityIdParam } = useParams();
@@ -19,6 +20,8 @@ export default function CommunityBuilderMobile() {
     orderedCourses,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     addCourse,
     saving,
     feedback,
@@ -33,8 +36,8 @@ export default function CommunityBuilderMobile() {
   } = useCommunityBuilder(communityIdParam);
 
   const communityDetailLink = isNew ? '/academy/communities' : `/academy/communities/${communityId}`;
-  const saveDisabled = saving || isLoading || !form.name.trim() || !isDirty;
-  const addCourseDisabled = saving || isLoading || !form.name.trim();
+  const saveDisabled = saving || isLoading || (!!form.name.trim() && !isDirty);
+  const addCourseDisabled = saving || isLoading;
   const nameRequiredFeedback = feedback?.message === 'name_required';
 
   const feedbackText =
@@ -60,6 +63,12 @@ export default function CommunityBuilderMobile() {
 
   return (
     <div className="pb-24" data-testid="community-builder-mobile">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="px-4 py-4 bg-[var(--surface-container-low)]">
         <Link to={communityDetailLink} className="inline-flex items-center gap-1 text-sm text-[var(--brand-pink)] mb-2">
           <ChevronLeft size={14} /> {t('common.back')}
@@ -80,9 +89,23 @@ export default function CommunityBuilderMobile() {
 
         <div className="card-soft p-4 space-y-3">
           <h2 className="font-bold text-sm">{t('community.details')}</h2>
-          <div>
-            <label className="block text-xs font-medium mb-1">{t('community.nameLabel')}</label>
-            <input value={form.name} onChange={(e) => patchForm({ name: e.target.value })} className="input-field text-sm" disabled={isLoading} />
+          <div data-field="community-name" className="rounded-xl">
+            <label className="block text-xs font-medium mb-1">
+              {t('community.nameLabel')} <span className="text-[var(--brand-pink)]">*</span>
+            </label>
+            <input
+              value={form.name}
+              onChange={(e) => patchForm({ name: e.target.value })}
+              className="input-field text-sm"
+              data-testid="community-name-input"
+              disabled={isLoading}
+              aria-invalid={nameRequiredFeedback}
+            />
+            {nameRequiredFeedback && (
+              <p className="mt-1.5 text-xs font-medium text-[var(--brand-pink)]" role="alert">
+                {t('community.nameRequiredForCourse')}
+              </p>
+            )}
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">{t('community.descriptionLabel')}</label>
@@ -113,16 +136,6 @@ export default function CommunityBuilderMobile() {
               disabled={isLoading}
             />
           </div>
-          <label className="flex items-start gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.approval_required}
-              onChange={(e) => patchForm({ approval_required: e.target.checked })}
-              className="mt-0.5"
-              disabled={isLoading}
-            />
-            <span className="text-xs">{t('community.approval')}</span>
-          </label>
         </div>
 
         <CommunityThemeSidebar
@@ -139,10 +152,6 @@ export default function CommunityBuilderMobile() {
             <Plus size={12} /> {t('courses.add')}
           </button>
         </div>
-
-        {nameRequiredFeedback && (
-          <p className="text-xs text-[var(--brand-pink)]">{t('community.nameRequiredForCourse')}</p>
-        )}
 
         <div className="space-y-2">
           {orderedCourses.map((c, idx) => {

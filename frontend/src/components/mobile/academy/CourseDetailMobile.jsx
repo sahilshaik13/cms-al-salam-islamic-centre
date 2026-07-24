@@ -27,23 +27,29 @@ export default function CourseDetailMobile() {
   const cc = colorFor(community?.color || course.color);
   const courseName = localizedCourseName(course, i18n.language);
   const illustrationSrc = courseIllustrationSrc(course);
+  const chapters = (course.chapters || []).filter((ch) => ch && ch.id);
+  const lessonsTotal = chapters.reduce((sum, ch) => {
+    const nested = Array.isArray(ch.lessons) ? ch.lessons.length : null;
+    const fallback = Number(ch.lessons_count) || 0;
+    return sum + (nested !== null ? nested : fallback);
+  }, 0);
 
   return (
     <div className="pb-6" data-testid="course-detail-mobile">
       <div
-        className="course-card-artwork course-card-artwork--compact relative overflow-hidden"
+        className="relative h-36 overflow-hidden"
         style={{ backgroundColor: illustrationSrc ? undefined : `${cc.soft}90` }}
       >
         {illustrationSrc ? (
           <img
             src={illustrationSrc}
             alt=""
-            className="course-card-artwork__illustration"
+            className="absolute inset-0 w-full h-full object-cover"
             decoding="async"
           />
         ) : (
           <div className="absolute inset-0 flex items-end justify-center">
-            <BookOpen size={80} style={{ color: cc.accent }} className="opacity-40 mb-6" />
+            <BookOpen size={64} style={{ color: cc.accent }} className="opacity-40 mb-4" />
           </div>
         )}
         <Link to={`/academy/communities/${communityId}/courses`} className="absolute top-3 left-3 z-20 w-9 h-9 bg-white rounded-lg flex items-center justify-center"><ChevronLeft size={18}/></Link>
@@ -60,8 +66,8 @@ export default function CourseDetailMobile() {
         <p className="text-sm text-[var(--ink-muted)] mt-1">{course.description}</p>
         <div className="flex items-center gap-3 mt-3 text-xs">
           <StatusPill status={course.status} dot/>
-          <span className="text-[var(--ink-muted)]">{course.chapters_count} ch</span>
-          <span className="text-[var(--ink-muted)]">{course.lessons_count} lessons</span>
+          <span className="text-[var(--ink-muted)]">{chapters.length} ch</span>
+          <span className="text-[var(--ink-muted)]">{lessonsTotal} lessons</span>
         </div>
         {course.teacher && (
           <div className="flex items-center gap-2 mt-3">
@@ -90,7 +96,7 @@ export default function CourseDetailMobile() {
 
       <FadeIn delay={0.18} className="px-4 mt-6">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-bold">{t('course.chaptersIn')} ({course.chapters.length})</h3>
+          <h3 className="font-bold">{t('course.chaptersIn')} ({chapters.length})</h3>
           <Link
             to={`/academy/communities/${communityId}/courses/${courseId}/chapters/new/builder`}
             className="btn-primary !p-2"
@@ -99,20 +105,29 @@ export default function CourseDetailMobile() {
           </Link>
         </div>
         <div className="space-y-3">
-          {course.chapters.map((ch, idx) => {
-            const cc2 = colorFor(ch.color);
-            return (
-              <Link key={ch.id} to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}`} className="card-soft p-3 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg shrink-0" style={{ background: cc2.soft + '70', color: cc2.accent }}>{String(idx+1).padStart(2,'0')}</div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-[10px] font-semibold uppercase block" style={{ color: cc2.accent }}>Chapter {idx+1}</span>
-                  <h4 className="font-bold text-sm truncate">{localizedName(ch, i18n.language)}</h4>
-                  <div className="text-[11px] text-[var(--ink-muted)]">{ch.lessons_count} lessons</div>
-                </div>
-                <ArrowRight size={14} className="text-[var(--brand-pink)]"/>
-              </Link>
-            );
-          })}
+          {chapters.length === 0 ? (
+            <div className="card-soft p-6 text-center text-xs text-[var(--ink-muted)]">
+              {t('course.noChaptersYet')}
+            </div>
+          ) : (
+            chapters.map((ch, idx) => {
+              const cc2 = colorFor(ch.color);
+              const lessonCount = Array.isArray(ch.lessons)
+                ? ch.lessons.length
+                : Number(ch.lessons_count) || 0;
+              return (
+                <Link key={ch.id} to={`/academy/communities/${communityId}/courses/${courseId}/chapters/${ch.id}`} className="card-soft p-3 flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg shrink-0" style={{ background: cc2.soft + '70', color: cc2.accent }}>{String(idx+1).padStart(2,'0')}</div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[10px] font-semibold uppercase block" style={{ color: cc2.accent }}>Chapter {idx+1}</span>
+                    <h4 className="font-bold text-sm truncate">{localizedName(ch, i18n.language)}</h4>
+                    <div className="text-[11px] text-[var(--ink-muted)]">{lessonCount} lessons</div>
+                  </div>
+                  <ArrowRight size={14} className="text-[var(--brand-pink)]"/>
+                </Link>
+              );
+            })
+          )}
         </div>
       </FadeIn>
     </div>

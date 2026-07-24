@@ -22,6 +22,7 @@ import { colorFor } from '@/lib/colors';
 import { useCommunityBuilder } from '@/hooks/useCommunityBuilder';
 import CommunityThemeSidebar from '@/components/shared/academy/CommunityThemeSidebar';
 import { EditorTranslationHint } from '@/components/shared/EditorTranslationHint';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 export default function CommunityBuilderDesktop() {
   const { communityId: communityIdParam } = useParams();
@@ -34,6 +35,8 @@ export default function CommunityBuilderDesktop() {
     orderedCourses,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     addCourse,
     saving,
     feedback,
@@ -63,8 +66,8 @@ export default function CommunityBuilderDesktop() {
           ? t('editor.saveError')
           : null;
 
-  const saveDisabled = saving || isLoading || !form.name.trim() || !isDirty;
-  const addCourseDisabled = saving || isLoading || !form.name.trim();
+  const saveDisabled = saving || isLoading || (!!form.name.trim() && !isDirty);
+  const addCourseDisabled = saving || isLoading;
   const nameRequiredFeedback = feedback?.message === 'name_required';
   const resolvedCommunityId = isNew ? communityId : communityId;
 
@@ -82,6 +85,12 @@ export default function CommunityBuilderDesktop() {
 
   return (
     <div className="academy-page" data-testid="community-builder-desktop">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-5 shell-lg:mb-8">
         <div className="min-w-0">
           <Breadcrumb
@@ -125,7 +134,7 @@ export default function CommunityBuilderDesktop() {
             <div className="card-soft p-6 space-y-5">
               <h2 className="font-bold text-base">{t('community.details')}</h2>
               <EditorTranslationHint />
-              <div>
+              <div data-field="community-name" className="rounded-xl">
                 <label className="block text-sm font-medium mb-1">
                   {t('community.nameLabel')} <span className="text-[var(--brand-pink)]">*</span>
                 </label>
@@ -134,7 +143,14 @@ export default function CommunityBuilderDesktop() {
                   onChange={(e) => patchForm({ name: e.target.value })}
                   className="input-field"
                   disabled={isLoading}
+                  data-testid="community-name-input"
+                  aria-invalid={nameRequiredFeedback}
                 />
+                {nameRequiredFeedback && (
+                  <p className="mt-2 text-xs font-medium text-[var(--brand-pink)]" role="alert">
+                    {t('community.nameRequiredForCourse')}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t('community.descriptionLabel')}</label>
@@ -173,16 +189,6 @@ export default function CommunityBuilderDesktop() {
                   </select>
                 </div>
               </div>
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.approval_required}
-                  onChange={(e) => patchForm({ approval_required: e.target.checked })}
-                  className="mt-0.5"
-                  disabled={isLoading}
-                />
-                <span className="text-sm">{t('community.approval')}</span>
-              </label>
               <div>
                 <label className="block text-sm font-medium mb-1">{t('community.inviteLink')}</label>
                 <input
@@ -211,11 +217,6 @@ export default function CommunityBuilderDesktop() {
                   <Plus size={14} /> {t('courses.add')}
                 </button>
               </div>
-              {nameRequiredFeedback && (
-                <p className="px-5 py-3 text-xs text-[var(--brand-pink)] border-b border-[var(--outline)]/40 bg-[var(--brand-pink-tint)]/20">
-                  {t('community.nameRequiredForCourse')}
-                </p>
-              )}
               <div className="divide-y divide-[var(--outline)]/30">
                 {orderedCourses.map((c, idx) => {
                   const cc = colorFor(c.color);
@@ -263,15 +264,18 @@ export default function CommunityBuilderDesktop() {
                     </div>
                   );
                 })}
-                {!orderedCourses.length && (
-                  <div className="px-5 py-10 text-center space-y-4">
-                    <p className="text-sm text-[var(--ink-muted)]">{t('community.noCoursesYet')}</p>
-                    <button type="button" className="btn-primary !py-2 !px-4 !text-xs" disabled={addCourseDisabled} onClick={addCourse}>
-                      <Plus size={14} /> {t('courses.add')}
-                    </button>
-                  </div>
-                )}
               </div>
+              {!orderedCourses.length && (
+                <div className="px-5 py-10 text-center space-y-3 bg-[var(--surface-container-low)]/25">
+                  <p className="text-sm text-[var(--ink-muted)]">{t('community.noCoursesYet')}</p>
+                  <p className="text-xs text-[var(--ink-soft)] max-w-sm mx-auto">
+                    {t('community.contentOptionalHint')}
+                  </p>
+                  <button type="button" className="btn-primary !py-2 !px-4 !text-xs" disabled={addCourseDisabled} onClick={addCourse}>
+                    <Plus size={14} /> {t('courses.add')}
+                  </button>
+                </div>
+              )}
               <div className="px-5 py-4 border-t border-[var(--outline)]/40 flex items-center justify-center text-sm text-[var(--ink-muted)] gap-2 bg-[var(--surface-container-low)]/30">
                 <Lock size={13} />
                 {t('community.reorderHint')}

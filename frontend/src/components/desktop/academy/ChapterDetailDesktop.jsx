@@ -82,7 +82,7 @@ export default function ChapterDetailDesktop() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <span className="inline-flex items-center gap-2 font-medium text-[var(--ink-muted)]">
                 <BookOpen size={16} className="text-[var(--brand-sage)]" />
-                {chapter.lessons.length} {t('chapter.lessons')}
+                {(chapter.lessons || []).length} {t('chapter.lessons')}
               </span>
               <span className="inline-flex items-center gap-2 font-medium text-[var(--ink-muted)]">
                 <ClipboardList size={16} className="text-[var(--brand-sage)]" />
@@ -99,11 +99,11 @@ export default function ChapterDetailDesktop() {
           <div className="card-soft overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--outline)]/40 bg-white">
               <h2 className="font-bold text-base">
-                {t('chapter.lessons')} ({chapter.lessons.length})
+                {t('chapter.lessons')} ({(chapter.lessons || []).length})
               </h2>
             </div>
             <div className="divide-y divide-[var(--outline)]/30">
-              {chapter.lessons.map((l, idx) => {
+              {(chapter.lessons || []).map((l, idx) => {
                 const ts = TYPE_STYLE[l.type] || TYPE_STYLE.Document;
                 const TypeIcon = ts.Icon;
                 return (

@@ -1330,6 +1330,47 @@ export const mockApi = {
     touchStore();
     return { ok: true };
   },
+  deleteChapter: async (id) => {
+    await delay();
+    const idx = store.chapters.findIndex((c) => c.id === id);
+    if (idx < 0) throw new Error('Chapter not found');
+    store.lessons = store.lessons.filter((l) => l.chapter_id !== id);
+    store.chapters.splice(idx, 1);
+    touchStore();
+    return { ok: true, id };
+  },
+  deleteCourse: async (id) => {
+    await delay();
+    const idx = store.courses.findIndex((c) => c.id === id);
+    if (idx < 0) throw new Error('Course not found');
+    const chapterIds = store.chapters.filter((ch) => ch.course_id === id).map((ch) => ch.id);
+    store.lessons = store.lessons.filter((l) => !chapterIds.includes(l.chapter_id));
+    store.chapters = store.chapters.filter((ch) => ch.course_id !== id);
+    store.courses.splice(idx, 1);
+    touchStore();
+    return { ok: true, id };
+  },
+  deleteCommunity: async (id) => {
+    await delay();
+    const idx = store.communities.findIndex((c) => c.id === id);
+    if (idx < 0) throw new Error('Community not found');
+    const courseIds = store.courses.filter((c) => c.community_id === id).map((c) => c.id);
+    const chapterIds = store.chapters.filter((ch) => courseIds.includes(ch.course_id)).map((ch) => ch.id);
+    store.lessons = store.lessons.filter((l) => !chapterIds.includes(l.chapter_id));
+    store.chapters = store.chapters.filter((ch) => !courseIds.includes(ch.course_id));
+    store.courses = store.courses.filter((c) => c.community_id !== id);
+    store.communities.splice(idx, 1);
+    touchStore();
+    return { ok: true, id };
+  },
+  deleteLesson: async (id) => {
+    await delay();
+    const idx = store.lessons.findIndex((l) => l.id === id);
+    if (idx < 0) throw new Error('Lesson not found');
+    store.lessons.splice(idx, 1);
+    touchStore();
+    return { ok: true, id };
+  },
   updateLiveClassStatus: async (id, status) => {
     await delay();
     const idx = store.live_classes.findIndex((lc) => lc.id === id);
@@ -1529,4 +1570,24 @@ export const mockApi = {
     await delay();
     return store.media;
   },
+  bunnyConfig: async () => ({
+    configured: false,
+    libraryId: null,
+    cdnHostname: null,
+    pullZone: null,
+    playerBase: 'https://player.mediadelivery.net',
+  }),
+  bunnyVideos: async () => ({ totalItems: 0, currentPage: 1, itemsPerPage: 24, items: [] }),
+  bunnyVideo: async () => null,
+  bunnyCreateVideo: async () => null,
+  bunnyUpload: async () => null,
+  bunnyDeleteVideo: async () => ({ ok: true }),
+  bunnyStatistics: async () => ({
+    viewsChart: {},
+    watchTimeChart: {},
+    countryViewCounts: {},
+    countryWatchTime: {},
+    engagementScore: null,
+  }),
+  bunnyPlay: async (id) => ({ videoId: id, embedUrl: null }),
 };

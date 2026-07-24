@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
+import { scrollToRequiredField } from '@/lib/scrollToRequiredField';
 
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
 
@@ -123,7 +125,12 @@ export function useChapterBuilder(chapterIdProp) {
   const save = useCallback(
     async (action, options = {}) => {
       const { force = false, returnAfterSave = false } = options;
-      if (!form.name.trim() || !chapterId) return null;
+      if (!form.name.trim()) {
+        setFeedback({ action: 'error', message: 'name_required' });
+        scrollToRequiredField('chapter-name');
+        return null;
+      }
+      if (!chapterId) return null;
       if (!force && !isNew && !isFormDirty(form, savedForm)) return chapterId;
       if (isNew && !courseId) return null;
 
@@ -135,18 +142,31 @@ export function useChapterBuilder(chapterIdProp) {
           ...form,
           status: action === 'publish' ? 'Published' : 'Draft',
         };
-        setForm(nextForm);
-        setSavedForm(nextForm);
+        flushSync(() => {
+          setForm(nextForm);
+          setSavedForm(nextForm);
+        });
         setFeedback({ action, at: Date.now() });
-        await mutate(swrKey);
-        if (!isNew) {
-          await mutate(['chapter', chapterId]);
+
+        const savedId = isNew && result?.id ? result.id : chapterId;
+        const communityId =
+          communityIdParam || context?.community?.id || context?.course?.community_id;
+
+        if (isNew && savedId && savedId !== 'new' && communityId && courseId) {
+          navigate(
+            `/academy/communities/${communityId}/courses/${courseId}/chapters/${savedId}/builder`,
+            { replace: true }
+          );
+        } else {
+          await mutate(swrKey);
+          if (!isNew) {
+            await mutate(['chapter', chapterId]);
+          }
         }
         if (context?.course?.id || courseId) {
           await mutate(['course', context?.course?.id || courseId]);
+          await mutate(['courseContext', context?.course?.id || courseId]);
         }
-
-        const savedId = isNew && result?.id ? result.id : chapterId;
 
         if (returnAfterSave) {
           scheduleReturnAfterSave(navigate);
@@ -160,15 +180,18 @@ export function useChapterBuilder(chapterIdProp) {
         setSaving(false);
       }
     },
-    [chapterId, context?.course?.id, courseId, form, isNew, navigate, savedForm, swrKey]
+    [chapterId, communityIdParam, context?.community?.id, context?.course?.community_id, context?.course?.id, courseId, form, isNew, navigate, savedForm, swrKey]
   );
 
   const saveDraft = useCallback(() => save('draft', { returnAfterSave: true }), [save]);
   const publish = useCallback(() => save('publish', { returnAfterSave: true }), [save]);
+  const saveDraftStay = useCallback(() => save('draft', { force: true }), [save]);
+  const publishStay = useCallback(() => save('publish', { force: true }), [save]);
 
   const ensureChapterSaved = useCallback(async () => {
     if (!form.name.trim()) {
       setFeedback({ action: 'error', message: 'name_required' });
+      scrollToRequiredField('chapter-name');
       return null;
     }
     if (isNew || isDirty) {
@@ -195,6 +218,8 @@ export function useChapterBuilder(chapterIdProp) {
     attachedTest,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     addLesson,
     saving,
     feedback,

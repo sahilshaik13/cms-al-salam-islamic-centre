@@ -17,10 +17,21 @@ export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
 
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
   const onSubmit = async (e) => {
     e.preventDefault();
-    await login(identifier || 'admin@markazalsalam.com', password || 'password');
-    navigate('/app-selector');
+    setError('');
+    setBusy(true);
+    try {
+      await login(identifier.trim(), password);
+      navigate('/academy');
+    } catch (err) {
+      setError(err?.message || 'Login failed');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -95,13 +106,20 @@ export default function LoginPage() {
               </button>
             </div>
 
+            {error ? (
+              <p className="text-sm text-red-600" data-testid="login-error">
+                {typeof error === 'string' ? error : 'Login failed'}
+              </p>
+            ) : null}
+
             <div className="pt-2">
               <button
                 type="submit"
                 data-testid="login-submit"
+                disabled={busy || !identifier.trim() || !password}
                 className="login-btn w-full"
               >
-                {t('login.login')}
+                {busy ? '…' : t('login.login')}
               </button>
             </div>
           </form>

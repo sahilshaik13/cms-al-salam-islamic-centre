@@ -32,6 +32,7 @@ import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
 import { localizedName } from '@/lib/content';
 import { useChapterBuilder } from '@/hooks/useChapterBuilder';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 const TYPE_STYLE = {
   Video: { Icon: Play, badge: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]', icon: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]' },
@@ -59,6 +60,8 @@ export default function ChapterBuilderDesktop() {
     attachedTest,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     addLesson,
     saving,
     feedback,
@@ -101,8 +104,8 @@ export default function ChapterBuilderDesktop() {
           ? t('editor.saveError')
           : null;
 
-  const saveDisabled = saving || isLoading || !form.name.trim() || !isDirty;
-  const addLessonDisabled = saving || isLoading || !form.name.trim();
+  const saveDisabled = saving || isLoading || (!!form.name.trim() && !isDirty);
+  const addLessonDisabled = saving || isLoading;
   const nameRequiredFeedback = feedback?.message === 'name_required';
 
   if (error && !isLoading) {
@@ -119,6 +122,12 @@ export default function ChapterBuilderDesktop() {
 
   return (
     <div className="academy-page" data-testid="chapter-builder-desktop">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div>
           <Breadcrumb
@@ -173,7 +182,7 @@ export default function ChapterBuilderDesktop() {
           <FadeIn delay={0.05}>
             <div className="card-soft p-6 space-y-5">
               <h2 className="font-bold text-base">{t('chapter.details')}</h2>
-              <div>
+              <div data-field="chapter-name" className="rounded-xl">
                 <label className="block text-sm font-medium mb-1">
                   {t('chapter.nameLabel')} <span className="text-[var(--brand-pink)]">*</span>
                 </label>
@@ -183,7 +192,13 @@ export default function ChapterBuilderDesktop() {
                   className="input-field"
                   disabled={isLoading}
                   data-testid="chapter-name-input"
+                  aria-invalid={nameRequiredFeedback}
                 />
+                {nameRequiredFeedback && (
+                  <p className="mt-2 text-xs font-medium text-[var(--brand-pink)]" role="alert">
+                    {t('chapter.nameRequiredForLesson')}
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t('chapter.descriptionLabel')}</label>
@@ -232,11 +247,6 @@ export default function ChapterBuilderDesktop() {
                   <Plus size={14} /> {t('chapter.addLesson')}
                 </button>
               </div>
-              {nameRequiredFeedback && (
-                <p className="px-5 py-3 text-xs text-[var(--brand-pink)] border-b border-[var(--outline)]/40 bg-[var(--brand-pink-tint)]/20">
-                  {t('chapter.nameRequiredForLesson')}
-                </p>
-              )}
               <div className="divide-y divide-[var(--outline)]/30">
                 {orderedLessons.map((l, idx) => {
                   const ts = TYPE_STYLE[l.type] || TYPE_STYLE.Document;

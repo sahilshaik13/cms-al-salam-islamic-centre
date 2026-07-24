@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import useSWR, { mutate } from 'swr';
 import { api } from '@/lib/api';
 import { scheduleReturnAfterSave } from '@/lib/editorSave';
 import { isFormDirty } from '@/lib/isFormDirty';
+import { scrollToRequiredField } from '@/lib/scrollToRequiredField';
 
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
 const COLOR_OPTIONS = ['green', 'pink', 'blue', 'orange'];
@@ -84,9 +86,15 @@ export function useCourseEditor(courseId) {
   }, []);
 
   const save = useCallback(
-    async (action) => {
-      if (!form.name.trim() || !courseId || courseId === 'new' || !isFormDirty(form, savedForm)) {
-        return;
+    async (action, options = {}) => {
+      const { returnAfterSave = true } = options;
+      if (!form.name.trim()) {
+        setFeedback({ action: 'error', message: 'name_required' });
+        scrollToRequiredField('course-name');
+        return null;
+      }
+      if (!courseId || courseId === 'new' || !isFormDirty(form, savedForm)) {
+        return courseId || null;
       }
       setSaving(true);
       setFeedback(null);
@@ -96,17 +104,23 @@ export function useCourseEditor(courseId) {
           ...form,
           status: action === 'publish' ? 'Published' : 'Draft',
         };
-        setForm(nextForm);
-        setSavedForm(nextForm);
+        flushSync(() => {
+          setForm(nextForm);
+          setSavedForm(nextForm);
+        });
         setFeedback({ action, at: Date.now() });
         await mutate(swrKey);
         await mutate(['course', courseId]);
         if (communityId) {
           await mutate(['courses', communityId]);
         }
-        scheduleReturnAfterSave(navigate);
+        if (returnAfterSave) {
+          scheduleReturnAfterSave(navigate);
+        }
+        return courseId;
       } catch (err) {
         setFeedback({ action: 'error', message: err.message });
+        return null;
       } finally {
         setSaving(false);
       }
@@ -116,6 +130,8 @@ export function useCourseEditor(courseId) {
 
   const saveDraft = useCallback(() => save('draft'), [save]);
   const publish = useCallback(() => save('publish'), [save]);
+  const saveDraftStay = useCallback(() => save('draft', { returnAfterSave: false }), [save]);
+  const publishStay = useCallback(() => save('publish', { returnAfterSave: false }), [save]);
 
   return {
     context,
@@ -123,6 +139,8 @@ export function useCourseEditor(courseId) {
     patchForm,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,

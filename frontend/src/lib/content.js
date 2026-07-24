@@ -35,4 +35,5 @@ export const MEDIA_TYPE_KEYS = {
   Video: 'media.types.video',
   PDF: 'media.types.pdf',
   Audio: 'media.types.audio',
+  Document: 'media.types.document',
 };

@@ -1,9 +1,27 @@
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image as ImageIcon, Upload } from 'lucide-react';
+import {
+  Image as ImageIcon,
+  Upload,
+  Landmark,
+  Users,
+  BookOpen,
+  Languages,
+  Heart,
+  Star,
+} from 'lucide-react';
 import { colorFor } from '@/lib/colors';
 import { themeBannerFor } from '@/lib/assets';
 import { CommunityLogoBadge } from '@/components/shared/CommunityArtwork';
+
+const ICONS = [
+  { id: 'mosque', Icon: Landmark, label: 'Mosque' },
+  { id: 'users', Icon: Users, label: 'Users' },
+  { id: 'book', Icon: BookOpen, label: 'Book' },
+  { id: 'language', Icon: Languages, label: 'Language' },
+  { id: 'heart', Icon: Heart, label: 'Heart' },
+  { id: 'star', Icon: Star, label: 'Star' },
+];
 
 export default function CommunityThemeSidebar({
   form,
@@ -35,6 +53,33 @@ export default function CommunityThemeSidebar({
 
   return (
     <div className={compact ? 'space-y-4' : 'space-y-5'}>
+      <div className="card-soft p-5">
+        <h3 className="font-bold text-base mb-1">Icon</h3>
+        <p className="text-xs text-[var(--ink-muted)] mb-3">Pick a reusable icon for this community.</p>
+        <div className="grid grid-cols-3 gap-2">
+          {ICONS.map(({ id, Icon, label }) => {
+            const active = (form.icon || 'mosque') === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                disabled={isLoading}
+                onClick={() => patchForm({ icon: id })}
+                className={`flex flex-col items-center gap-1 rounded-xl border p-3 text-xs transition-all ${
+                  active
+                    ? 'border-[var(--brand-pink)] bg-[var(--brand-sage-tint)]'
+                    : 'border-[var(--outline)] hover:border-[var(--brand-sage)]'
+                }`}
+                aria-label={label}
+              >
+                <Icon size={20} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="card-soft p-5">
         <h3 className="font-bold text-base mb-1">{t('community.themeLabel')}</h3>
         <p className="text-xs text-[var(--ink-muted)] mb-4">{t('community.themeHint')}</p>

@@ -8,14 +8,25 @@ const ViewportContext = createContext({
 
 const MOBILE_MAX = 1023;
 const LAPTOP_MAX = 1399;
+const RESIZE_DEBOUNCE_MS = 120;
 
 export const ViewportProvider = ({ children }) => {
   const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
 
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
+    let timer = null;
+    const onResize = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        setWidth(window.innerWidth);
+        timer = null;
+      }, RESIZE_DEBOUNCE_MS);
+    };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const isMobile = width <= MOBILE_MAX;

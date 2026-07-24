@@ -6,6 +6,7 @@ import LessonFormDesktop from '@/components/shared/academy/LessonFormDesktop';
 import { localizedCourseName } from '@/lib/course';
 import { localizedName } from '@/lib/content';
 import { useLessonBuilder } from '@/hooks/useLessonBuilder';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 export default function LessonBuilderDesktop() {
   const { t, i18n } = useTranslation();
@@ -15,6 +16,8 @@ export default function LessonBuilderDesktop() {
     patchForm,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,
@@ -53,6 +56,12 @@ export default function LessonBuilderDesktop() {
 
   return (
     <div className="academy-page max-w-full shell-lg:max-w-7xl" data-testid="lesson-builder-desktop">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className="flex items-start justify-between mb-8">
         <div>
           <Breadcrumb
@@ -73,7 +82,7 @@ export default function LessonBuilderDesktop() {
           <button
             type="button"
             className="btn-outline-soft !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={saveDraft}
           >
             <Save size={14} /> {t('common.saveDraft')}
@@ -81,7 +90,7 @@ export default function LessonBuilderDesktop() {
           <button
             type="button"
             className="btn-wine !px-6 !py-2.5"
-            disabled={saving || isLoading || !form.name.trim() || !isDirty}
+            disabled={saving || isLoading || (!!form.name.trim() && !isDirty)}
             onClick={publish}
           >
             <Send size={14} /> {t('lesson.createLesson')}

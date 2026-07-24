@@ -1,4 +1,5 @@
 import translate from 'google-translate-api-x';
+import { resolveApiBase } from '@/lib/apiBase';
 
 const cache = new Map();
 
@@ -13,10 +14,7 @@ export function looksArabic(text) {
 }
 
 async function translateViaProxy(texts) {
-  const base =
-    process.env.REACT_APP_BACKEND_URL ||
-    (process.env.NODE_ENV === 'production' ? '/_/backend' : '');
-  const url = `${base ? `${base}/api` : '/api'}/translate`;
+  const url = `${resolveApiBase()}/translate`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

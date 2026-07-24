@@ -52,6 +52,7 @@ export default function ChapterFormDesktop({
               className="input-field"
               disabled={isLoading}
               data-testid="chapter-name-input"
+              data-field="chapter-name"
             />
           </div>
           <div>

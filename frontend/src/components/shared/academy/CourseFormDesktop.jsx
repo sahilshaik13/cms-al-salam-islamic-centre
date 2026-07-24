@@ -37,6 +37,7 @@ export default function CourseFormDesktop({
               className="input-field"
               disabled={isLoading}
               data-testid="course-name-input"
+              data-field="course-name"
             />
           </div>
           <div>

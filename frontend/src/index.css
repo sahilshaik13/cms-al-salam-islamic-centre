@@ -22,88 +22,99 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
 
 @layer base {
     :root {
-        /* ====== Markaz Al Salam Serene Academic Palette ====== */
-        --surface:                #F6F9F3;
-        --surface-soft:           #F4F8F0;
-        --surface-bright:         #FFFFFF;
-        --surface-container:      #EDF1E8;
-        --surface-container-low:  #F2F5ED;
-        --surface-container-high: #E8EDE2;
+        /* ====== Markaz Al Salam — aligned to markazalsalam.com ====== */
+        --mas-primary:            #DAECB8;
+        --mas-secondary:          #FAD8DF;
+        --mas-lightblue:          #AEDBE1;
+        --mas-dark:               #0E0F11;
+        --mas-lightgray:          #C7C9D1;
+        --mas-lightgray2:         #E9EBF2;
+        --mas-lightbrown:         #C8AC91;
+        --mas-green:              #7CAF1A;
+        --mas-white:              #FFFFFF;
 
-        --ink:                    #1B1C18;
+        --surface:                #F7FBFC;
+        --surface-soft:           #FDF6F8;
+        --surface-bright:         #FFFFFF;
+        --surface-container:      #EEF5DD;
+        --surface-container-low:  #F7FBFC;
+        --surface-container-high: #E9EBF2;
+
+        --ink:                    #0E0F11;
         --ink-muted:              #5C5F54;
         --ink-soft:               #76786D;
-        --outline:                #C6C8BA;
-        --outline-strong:         #76786D;
+        --outline:                #C7C9D1;
+        --outline-strong:         #BABCC5;
 
-        --brand-pink:             #E63B6A;
-        --brand-pink-soft:        #E8A8B8;
-        --brand-pink-tint:        #F0B0C0;
-        --metric-pink-tint:       #FCEFF2;
-        --btn-pink-hover:         #D4325F;
+        /* Accents — soft rose for links; soft sage for success */
+        --brand-pink:             #D45A78;
+        --brand-pink-soft:        #FAD8DF;
+        --brand-pink-tint:        #FDF6F8;
+        --metric-pink-tint:       #FDF6F8;
+        --btn-pink-hover:         #C24E6B;
 
-        --brand-sage:             #54643B;
+        --brand-sage:             #7CAF1A;
         --brand-sage-soft:        #DAECB8;
         --brand-sage-tint:        #EEF5DD;
 
-        --brand-wine:             #5C3D50;
-        --brand-wine-soft:        #F1DCEA;
+        --brand-wine:             #471D1D;
+        --brand-wine-soft:        #F6D6C8;
 
-        --accent-blue:            #2D8FCB;
-        --accent-blue-soft:       #DCEEF8;
-        --accent-blue-tint:       #EFF7FC;
+        --accent-blue:            #75CBD7;
+        --accent-blue-soft:       #AEDBE1;
+        --accent-blue-tint:       #EEFDFF;
 
-        --accent-orange:          #E08A4C;
-        --accent-orange-soft:     #F8DAC0;
+        --accent-orange:          #C8AC91;
+        --accent-orange-soft:     #F6D6C8;
         --accent-orange-tint:     #FBEDDE;
 
-        --accent-teal:            #009688;
-        --accent-teal-soft:       #C9ECE8;
-        --accent-teal-tint:       #E4F4F2;
+        --accent-teal:            #75CBD7;
+        --accent-teal-soft:       #CAEDF2;
+        --accent-teal-tint:       #EEFDFF;
 
-        --btn-radius:             0.625rem;
+        --btn-radius:             0.56rem;
 
-        --accent-purple:          #9C27B0;
-        --accent-purple-soft:     #F3D5F6;
+        --accent-purple:          #9880FF;
+        --accent-purple-soft:     #D7C9FE;
 
-        --status-success-bg:      #DCEAC8;
-        --status-success-text:    #3F5223;
-        --status-warning-bg:      #FCE1C9;
+        --status-success-bg:      #DAECB8;
+        --status-success-text:    #54643B;
+        --status-warning-bg:      #F6D6C8;
         --status-warning-text:    #8B4F1A;
-        --status-error-bg:        #FBD7D7;
+        --status-error-bg:        #FFB4AB;
         --status-error-text:      #93000A;
-        --status-info-bg:         #DCEEF8;
+        --status-info-bg:         #AEDBE1;
         --status-info-text:       #1B5E8E;
-        --status-neutral-bg:      #E4E2DC;
-        --status-neutral-text:    #45483E;
+        --status-neutral-bg:      #E9EBF2;
+        --status-neutral-text:    #0E0F11;
 
         /* Map shadcn vars to brand */
-        --background: 100 18% 97%;
-        --foreground: 60 7% 11%;
+        --background: 190 33% 98%;
+        --foreground: 220 8% 6%;
         --card: 0 0% 100%;
-        --card-foreground: 60 7% 11%;
+        --card-foreground: 220 8% 6%;
         --popover: 0 0% 100%;
-        --popover-foreground: 60 7% 11%;
-        --primary: 340 71% 56%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 50 13% 92%;
-        --secondary-foreground: 60 7% 11%;
-        --muted: 50 13% 92%;
+        --popover-foreground: 220 8% 6%;
+        --primary: 188 42% 78%;
+        --primary-foreground: 220 8% 6%;
+        --secondary: 346 70% 92%;
+        --secondary-foreground: 220 8% 6%;
+        --muted: 225 14% 93%;
         --muted-foreground: 75 8% 41%;
-        --accent: 75 27% 31%;
+        --accent: 82 74% 39%;
         --accent-foreground: 0 0% 100%;
         --destructive: 0 76% 41%;
         --destructive-foreground: 0 0% 100%;
-        --border: 70 14% 76%;
-        --input: 70 14% 76%;
-        --ring: 340 71% 56%;
+        --border: 228 6% 80%;
+        --input: 228 6% 80%;
+        --ring: 188 42% 60%;
         --radius: 0.75rem;
 
-        --chart-1: 75 27% 31%;
-        --chart-2: 340 71% 56%;
-        --chart-3: 200 60% 49%;
-        --chart-4: 28 70% 59%;
-        --chart-5: 173 100% 30%;
+        --chart-1: 82 74% 39%;
+        --chart-2: 346 55% 59%;
+        --chart-3: 188 42% 60%;
+        --chart-4: 28 35% 68%;
+        --chart-5: 188 50% 55%;
     }
 }
 
@@ -130,27 +141,29 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
     .surface-soft { background: var(--surface-soft); }
     .surface-bright { background: var(--surface-bright); }
 
-    /* Primary button — brand pink with sage green hover */
+    /* Primary button — site “btnn” light-blue with dark ink */
     .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-white;
-        background: var(--brand-pink);
-        box-shadow: 0 2px 10px -2px rgba(230, 59, 106, 0.35);
-        transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out, box-shadow 0.3s ease-in-out, transform 0.2s ease;
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm;
+        background: var(--mas-lightblue);
+        color: var(--mas-dark);
+        box-shadow: 0 2px 10px -2px rgba(174, 219, 225, 0.55);
+        transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.25s ease, transform 0.2s ease;
     }
     .btn-primary:hover {
         transform: translateY(-1px);
-        background: #cce1bc;
-        color: var(--brand-sage);
-        box-shadow: 0 2px 10px -2px rgba(204, 225, 188, 0.45);
+        background: var(--mas-primary);
+        color: var(--mas-dark);
+        box-shadow: 0 2px 12px -2px rgba(218, 236, 184, 0.55);
     }
     .btn-primary:active { transform: translateY(0); }
 
     .btn-wine {
-        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-white text-sm;
-        background: var(--brand-wine);
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm;
+        background: var(--mas-dark);
+        color: var(--mas-white);
         transition: transform .2s ease, background .2s ease;
     }
-    .btn-wine:hover { transform: translateY(-1px); background: #4a3041; }
+    .btn-wine:hover { transform: translateY(-1px); background: #272c3b; }
 
     .btn-outline-soft {
         @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm bg-white;
@@ -167,6 +180,23 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
         transition: all .2s ease;
     }
     .btn-ghost-pink:hover { background: var(--brand-pink-soft); }
+
+    /* Garden atmosphere — soft site-like page wash */
+    .mas-garden-surface {
+        background:
+          radial-gradient(ellipse 60% 40% at 0% 0%, rgba(218, 236, 184, 0.45), transparent 60%),
+          radial-gradient(ellipse 50% 35% at 100% 10%, rgba(250, 216, 223, 0.4), transparent 55%),
+          radial-gradient(ellipse 45% 30% at 90% 90%, rgba(174, 219, 225, 0.35), transparent 50%),
+          var(--surface);
+    }
+
+    .mas-flower-corner {
+        position: absolute;
+        pointer-events: none;
+        user-select: none;
+        opacity: 0.55;
+        z-index: 0;
+    }
 
     .input-field {
         @apply w-full px-4 py-2.5 rounded-xl text-sm bg-white outline-none;
@@ -388,7 +418,7 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
         color: var(--ink-muted);
     }
     .sidebar-item:hover { background: var(--surface-container); color: var(--ink); }
-    .sidebar-item.active { background: var(--brand-sage-tint); color: var(--brand-sage); }
+    .sidebar-item.active { background: var(--mas-primary); color: var(--mas-dark); }
 
     /* Academy CMS page layout — tuned for 1024px laptops (sidebar reduces content width) */
     .academy-page {
@@ -669,6 +699,40 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
         }
 
         .loading-screen__skeleton {
+            animation: none;
+        }
+    }
+
+    /* Required-field attention pulse (scroll-into-view validation) */
+    .field-attention {
+        outline: 2px solid var(--brand-pink, #e63b6a) !important;
+        outline-offset: 4px;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-pink, #e63b6a) 22%, transparent);
+        animation: field-attention-pulse 1.1s ease-out 1;
+        border-radius: 0.75rem;
+        position: relative;
+        z-index: 2;
+        background-color: color-mix(in srgb, var(--brand-pink, #e63b6a) 6%, white);
+    }
+
+    .field-attention.input-field,
+    input.field-attention,
+    textarea.field-attention,
+    select.field-attention {
+        background-color: color-mix(in srgb, var(--brand-pink, #e63b6a) 8%, white);
+    }
+
+    @keyframes field-attention-pulse {
+        0% {
+            box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-pink, #e63b6a) 40%, transparent);
+        }
+        100% {
+            box-shadow: 0 0 0 8px transparent;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .field-attention {
             animation: none;
         }
     }

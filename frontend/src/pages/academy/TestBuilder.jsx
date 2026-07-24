@@ -24,6 +24,7 @@ import { useTestBuilder } from '@/hooks/useTestBuilder';
 import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
 import { localizedName } from '@/lib/content';
+import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
 const QUESTION_TYPES = ['Multiple Choice', 'Short Answer', 'Long Answer', 'Matching', 'True / False'];
 const STATUS_OPTIONS = ['Published', 'Draft', 'Scheduled'];
@@ -69,6 +70,8 @@ export default function TestBuilderPage() {
     delQ,
     saveDraft,
     publish,
+    saveDraftStay,
+    publishStay,
     saving,
     feedback,
     isLoading,
@@ -95,6 +98,12 @@ export default function TestBuilderPage() {
 
   return (
     <div className={isMobile ? 'pb-6' : 'academy-page'} data-testid="test-builder">
+      <UnsavedChangesGuard
+        isDirty={isDirty}
+        saving={saving}
+        onSaveDraft={saveDraftStay}
+        onPublish={publishStay}
+      />
       <div className={`flex justify-between items-start mb-6 ${isMobile ? 'px-4 pt-4' : ''}`}>
         <div>
           <h1 className={isMobile ? 'text-lg font-bold' : 'text-2xl font-bold mb-1'}>
@@ -108,7 +117,7 @@ export default function TestBuilderPage() {
           <button
             type="button"
             className="btn-outline-soft !text-xs"
-            disabled={saving || isLoading || !title.trim() || !isDirty}
+            disabled={saving || isLoading || (!!title.trim() && !isDirty)}
             onClick={saveDraft}
           >
             <Save size={12} /> {!isMobile && t('common.saveDraft')}
@@ -116,7 +125,7 @@ export default function TestBuilderPage() {
           <button
             type="button"
             className="btn-wine !text-xs"
-            disabled={saving || isLoading || !title.trim() || !isDirty}
+            disabled={saving || isLoading || (!!title.trim() && !isDirty)}
             onClick={publish}
           >
             <Send size={12} /> {!isMobile && t('common.publish')}
@@ -134,6 +143,7 @@ export default function TestBuilderPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="input-field mb-4"
+              data-field="test-title"
               disabled={isLoading}
             />
             <label className="block text-sm font-semibold mb-1">{t('builder.descriptionOptional')}</label>
